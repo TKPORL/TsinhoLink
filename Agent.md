@@ -1998,6 +1998,287 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 （桌面浏览器登录后复制整串）。哪些平台走这条路由 `manualCookieOnly` 声明，`needsLogin` 决定它是否还出现在
 账号页的「需要登录」那一组里。
 
+### 3.45 UI 视觉规范：设计令牌集中在 `ui/theme/Ds.kt`（别再各页面自己写间距/圆角）
+
+2026-10-22 做过一次全应用视觉重做，起因是「启动页很精致、进应用就廉价」。根因不是配色，而是**没有统一度量**：
+各页面分别写 16/20/22/24dp 边距、16~22dp 圆角、`surfaceContainerLow` 与 `surface` 混用，同一份 App 里节奏全不一样。
+
+★ **现行视觉规范（2026-10-22 v6 终版：「去 AI 味版」，用户定稿）**。前五版（纸墨 / MoePal 仿制 /
+像素实测 / 灰底分组卡 / 启动页渐变浮岛）全部被否，病根是**拿渐变和彩色装饰当设计**。v6 铁律：
+
+1. **装饰全砍**：不用渐变按钮、光斑、彩色 chip、装饰符（✦）渐变横幅、卡片投影。强调色全局只剩
+   种子靛蓝 `#4B5496` 一颗（Theme.kt `BRAND_SEED_COLOR`）；绿 `#34A853` / 红 `#E5484D` 只用于
+   「已完成 / 失败」等有含义的状态文字；网盘品牌色只出现在平台 logo 图上。
+2. **质感来自真实内容**：状态文字、进度、剩余空间、时间戳、统计数字 —— 加兴趣靠信息密度，不靠装饰。
+3. **页面背景**：`TshinPageGradient()` 浅色只保留顶部淡薄一层（`0→#F4EEF3`，34% 处汇入 `#F5F4F9`），
+   往下整页灰紫底；深色压暗紫黑。`TshinCard` = 纯白 16dp 圆角 + **零投影零描边**（shadow 已删）。
+4. **按钮 12dp 圆角**（`TshinRadius.button = 12dp`，胶囊只留给徽章/pill）。
+5. **首页结构**（ResolveScreen）：居中 Hero（黑底 icon2 logo 56dp + 「TsinhoLink」18sp Bold +
+   「粘贴链接，解析即下」灰字，**无胶囊**）→ 输入卡 → 公告行（`AnnouncementRow`：铃铛块 + 「公告」+
+   最新标题 + 未读徽标，数据 = `AnnouncementViewModel.list.items.firstOrNull()`）→ 统计条
+   （`HomeStatRow`：今日下载/进行中/已完成，真实下载表数据）→ 最近解析 → 快捷方式。
+   解析页顶栏**不渲染标题**（MainScreen title 里 `if (currentTab != MainTab.Resolve)`），顶栏右侧
+   铃铛 `Icons.Outlined.Notifications`（原 Campaign 喇叭已换）+ 收藏图标。
+6. 其余三页（网盘/传输/设置）沿用「灰底分组卡」结构规则，只吃新色板与扁平卡片，结构未动。
+
+前版「启动页渐变浮岛」的说明（胶囊按钮/半透明 chip/柔投影）已废弃，历史见本文件 git 记录与
+`.tools/backup_ui_v6_20261022/`（v6 改动前的 Theme.kt / Ds.kt / MainScreen.kt / ResolveScreen.kt 原件）。
+
+
+
+四条规则（新增页面复用这四条即可，不靠记细节）：
+
+1. **灰底 + 白卡分层**：页面底 `#F6F6F8`，卡片纯白 `#FFFFFF`、圆角 **16dp**、**零描边零阴影**。
+2. **一组一张卡**：同一类行放进同一个 `Surface`，行与行之间只有一条 1px 发丝线 `#EFEFF2`（左缩进 16dp），
+   不再"一行一张小卡"。实现见 `DriveScreen` 的 `drive_group`、`VideoAccountSection`、`SettingsItem`
+   （`bare = true` 时不画自己的卡壳；`SettingsItem` 用 `divider = false` 去掉组尾那条线）。
+3. **左对齐大标题**：`TopAppBar` 左对齐、页面标题 **24sp Bold** + 12sp 灰副标题；行标题 15.5–16sp SemiBold，辅助 12sp `#8A8A90`。
+4. **强调色克制**：`#4F55D9` 只出现在主按钮、选中态、进度条；其余一律黑白灰。
+
+配套令牌（`ui/theme/Ds.kt`）：`TshinSpace` gutter=20 / card=16 · `TshinRadius` card=16 / tile=10 / button=12 ·
+`TshinCard`（白卡零描边）· `TshinSectionHeader`（13sp 灰字，无竖线）· `TshinIconTile`（灰底图标块，仅清单行）·
+`TshinChevron` · `TshinRowDivider(startInset)` · `TshinPill` / `TshinAccentPill` · `TshinPrimaryButton`（50dp/12dp）·
+`tshinGroupShape(index,count)`（分组分段圆角）。排版 `Type.kt` 全站 `letterSpacing = 0`。
+
+已落地：解析页（整卡输入 + 通栏按钮 + 段落式支持类型 + 分组式最近解析）、账号页（10 网盘 + GitHub 一张卡）、
+视频解析区（一张卡）、设置页（每组一张卡 + 发丝线）、下载页（任务卡）、收藏页（行式卡）、首启安全提示弹窗。
+对照稿：`docs/UI新风格-分组卡对照稿.html`（五屏）。旧的 MoePal 实测数据保留在 `docs/UI重绘-实测规范.md` 作参考。
+
+### 3.51 百度 bdstoken 双路获取 + 公益直链探测重取（2026-10-28，v18 内）
+
+**① 官方链路「获取 bdstoken 失败，请重新登录」——账号有效也报错（长期存在，大量用户反馈）**
+- 根因：`data/network/BaiduApi.kt#templateVariable()` 调 `gettemplatevariable` 时**没带 Referer**，
+  百度在缺 Referer 时返回**空 result 而不是错误码** → `getBdstoken` 拿到 null → 上层抛「请重新登录」。
+- 修法（`getBdstoken`）：
+  1) 接口补 `Referer: https://pan.baidu.com/disk/home` + `Accept`
+  2) 仍拿不到 → **第二路兜底**：GET `https://pan.baidu.com/disk/home`，正则抓 `"bdstoken":"…"`
+  3) 两路都失败 → `cachedBdstoken = null`（不再把空值缓存住）
+- ★排查这个报错时先确认「是不是缺 Referer」，不要一上来就判定"用户要重新登录"。
+- **③ 登录 Cookie 只存了 BDUSS、没有 STOKEN（2026-10-28 二次定位）**：`BaiduLoginScreen` 原本只用
+  `CookieManager.getCookie("https://pan.baidu.com")` 取 Cookie，而百度的 **STOKEN 常挂在
+  `.baidu.com` / `passport.baidu.com` 域** → 存下来的 Cookie 只有 BDUSS → bdstoken 必失败。
+  修法：新增 `collectBaiduCookie()` 合并 **pan / pan/disk/home / baidu.com / passport** 四域并按参数名
+  去重（pan 优先）；自动检测与手动保存都用它；手动保存若仍缺 `STOKEN=`，先 `loadUrl(disk/home)`
+  + 1.5s + `CookieManager.flush()` 再取一次。备份：`.tools/backup_20261028/BaiduLoginScreen.kt.bak`。
+  ★ 以后凡"登录了却提示重新登录/缺 token"，先看保存下来的 Cookie 里**有没有 STOKEN**，别只看 BDUSS。
+- **④ bdstoken 仍失败时的定位手段（2026-10-28 三修）**：`gettemplatevariable` 的 POST/GET 都补
+  `Origin: https://pan.baidu.com`（缺 Origin 会被 CSRF 校验挡）；新增 `bdstokenDebug` 字段，把每条路径的
+  结果（`tv errno=…` / `tv-get http=…` / `home len=… login=…`）**拼进异常文案的 `[诊断:…]`**——
+  用户拿不到 logcat，错误文案截图就能定位。备份：`.tools/backup_20261028/BaiduApi.kt.bak`。
+
+**② 公益通道「不管文件多大都失败 HTTP 403」**
+- 已排除（别再重复怀疑）：站点限额（通道1 100GB / 通道2 20GB）、并发（32 路全 206）、
+  UA（okhttp 默认 / 空 UA 也 206）、直链编码（全是合法 ASCII + 已百分号编码）、用户代理。
+- 修法：`PublicParseApi.probeDlink()`（`Range: bytes=0-0` 探 1 字节并排除 `text/html`），
+  `PublicParseViewModel.download()` 改成「取链 → 探测 → 不可用回源重取，最多 3 轮」。
+  依据：站点用**共用 SVIP 账号**发链，直链有时效、并发额度满时会给死链。
+- `DOWNLOAD_UA` 统一在 `PublicParseApi`（探测与下载必须同一个 UA，否则探测结果没意义）。
+
+### 3.51 上游更新对照（2026-11-29，跟进上游前必读）
+
+- 本文档（`docs/上游更新对照-2026-11.md`）记录：本地 HEAD = 上游 `7c1e7d0`（2026-10-19，#196），
+  落后 YunX **11 条实质提交**；YunGet 已分家成多模块（app/core/shared-ui/desktopApp/community/website/扩展），
+  **没有可合并的路径，只能按文件移植**。
+- 分档结论：**A 立即跟** = 蓝奏 `lanzn.com` 新域名、GitHub Token 直达、deeplink intent-filter、
+  蓝奏文件夹分享 + 光鸭登录误报；**B 排期** = 迅雷「验证码无效」修复、139 口令、明文凭证重构；
+  **C 看需求** = Live Photo、个人盘上传/缩略图/预览；**D 不跟** = 5 语种多语言、YunGet 桌面端。
+- ★移植纪律：包名不同（`com.yunx.app` → `com.tsinho.link`），**禁止 cherry-pick**；
+  先提交本地基线（禁 `git add -u` / `-A`），再按"读上游那份 → 按我们的结构重写"的方式落地。
+  涉及 `AppDatabase` 的改动（Live Photo / 个人盘）必须单独评估迁移脚本。
+- 复核命令与逐条 diff 明细见该文档第 2、6 节。
+
+### 3.50 公益解析通道 + 解析密码互助共享（2026-10-27，v18 = versionCode 18 / 1.3.4）
+
+**这是什么**：一条**不需要登录网盘**的解析链路——由**第三方公共解析站**替用户取链。
+和主解析链路（官方接口 + 登录态）是两套独立东西，别混：
+
+| | 主链路（ResolveViewModel） | 公益通道（PublicParseViewModel） |
+|---|---|---|
+| 谁解析 | 本项目直连网盘官方接口 | 第三方站点用自己的手段取链 |
+| 要登录吗 | 要（百度未登录拿不到直链，errno -6） | 不要 |
+| 稳定性 | 高 | 站点随时挂，需解析密码，随缘 |
+
+**新增文件（全部独立，未动现有 8 个网盘链路）**：
+- `data/publicparse/PublicParseChannel.kt`：通道定义（host / 两步接口地址 / needPassword /
+  **passwordUrl 获取密码页 / passwordHint 一句话取法**）。内置**两条**（显示名按用户要求统一成
+  通道1/通道2，站点自己的"公益通道六"编号不要用，容易让人对不上）：
+
+  | 显示名 | host | 密码获取 | 限制 |
+  |---|---|---|---|
+  | 通道1 | `jx.xdown8.top` | `https://mmm.wyun38.top/?id=3`；**每天 0 点重置一次** | 一次 2 个文件、单文件 100GB |
+  | 通道2 | `mf.dg22.top` | `https://mmhq.dg22.top/`（**UC 浏览器**打开 → 复制页面顶部 UC 口令 → 转存网盘 → 重命名 `.txt` → 第一行等号中间的中文即密码）；**每 60 分钟自动更新** | 一次 30 个文件、单文件 20GB |
+
+  ★**两站取密码方法与重置周期都不同**（通道1 每天 0 点、通道2 每 60 分钟），
+  passwordUrl/passwordHint 必须逐条写死，别串用也别把周期搞混。
+  2026-10-25 实测 10 个候选域名里只有这两条活着（mf.dp.wpurl.cc / qulink.* / baiduwp.com 全死链）。
+- `data/publicparse/PublicParseApi.kt`：两步 POST（`get_file_list` → `get_download_links`），
+  信封 `{code,message,data}`；`code==200` 成功、**`code==20016` = 解析密码不对**（单独建模成
+  `Result.PasswordRejected`，UI 据此展开取密码引导）。请求头必须伪装 `Dart/3.13 (dart:io)` +
+  Origin/Referer，否则站点拒绝。
+- `data/publicparse/SharedPasswordStore.kt`：**密码互助共享**（本功能核心）。
+  流转：解析 → 取密码（用户填的 > 本机缓存 > 云端）→ 站点接受才把用户填的密码提交云端
+  （⇒ 共享库里天然全是"已验证过"的密码）。按 **北京日期** 分键（站点每天 0 点换密码），
+  TTL 2 天兜底清理。云端复用匿名统计那个 Worker，**不新增服务/域名**。
+- `ui/viewmodel/PublicParseViewModel.kt` + `ui/screens/PublicParseDetailScreen.kt`：解析逻辑 +
+  **「分享内容」详情页**（外观/交互与官方链路 `ShareDetailScreen` 对齐：标题「分享内容/共 N 项」、
+  面包屑、圆形图标文件行、点文件夹逐层进入、点文件下载）。
+- ★★**2026-10-28 起：百度三通道（官方 / 通道1 / 通道2）的入口已全部下线**（用户决定）。
+  下线原因：通道1 站点接口整站返回 `405 Not Allowed`、通道2 时好时坏、官方链路会被百度判
+  「第三方工具调用」→ 限速甚至封号（用户本人被封过一次）。
+  **现在主推「看教程 → 用商家共享会员账号」**：`ui/components/TutorialGuideDialog.kt`（三处共用弹窗）
+  - 文案：「建议先看这个教程」+ 别登个人号（会封号）+ 教程配商家共享会员号、不限速
+  - 两个入口（同一份教程）：`TUTORIAL_URL_BAIDU`（pan.baidu.com，pwd 839m）、
+    `TUTORIAL_URL_139`（`yun.139.com`，**移动云盘不限速**，给嫌百度慢的用户）
+  - 触发点：①首页输入百度链接后点「开始解析」→ **只弹窗不解析**
+    ②首页「百度网盘 · 先看教程再下载」卡片 ③百度账号页点登录 / 添加账号选百度 → 弹窗，**不进登录页**
+  - `MainScreen`：`onBaiduLogin` 与 `DownloadPlatform.BAIDU` 分支都改为 `showBaiduTutorialGuide = true`
+    （登录页代码保留但不可达，方便以后恢复）
+- 公益通道的**代码仍全部保留**（`PublicParseApi` / `PublicParseViewModel` / `PublicParseDetailScreen` /
+  `SharedPasswordStore` / Worker 的 `/pwd`），只是**断开入口**；要恢复就在 `ResolveScreen` 里
+  把「开始解析」的 `isBaiduLink` 分支换回 `prepare()+parse()`，并恢复通道选项卡。
+  ★ 旧的 `PublicParseScreen.kt`（PublicParseInline）已不再被引用，属过渡遗留，可删。
+
+- **★三个必须踩准的技术点**（改这块前先看，否则报错看不懂）：
+  1. **surl 要带开头的 1**：百度官方接口的 surl 是「去掉首字符 1」（见 ShareLinkParser），
+     但这套站点的 `surl` 字段要**完整 shareId**（`10E3u4...`）。2026-10-27 实测：
+     传 `0E3u4...` → `{"code":20011, errno:-130, errtype:"surl 错误"}`；传 `10E3u4...` → 200 正常。
+     所以 `PublicParseViewModel.extractBaiduShareId()` 单独用正则从 URL 取，不复用 ShareLinkParser。
+  2. **url 必须是干净链接**：用户粘贴常带 `PC:`、"复制这段内容…" 等前后缀，直接传原文也会报 -130，
+     故先走 `extractShareUrl()` 提取。
+  3. **通道2 的 download 必须回传 `dlink`**：`get_download_links` 的 body 要带
+     `dlink: [ <列表返回的 item.dlink> ]`，缺了站点直接回「参数错误」（通道1 不需要，且不要传 `url`）。
+     依据见 `.tools/wenxi-parser-rules.json` 的 mf_dg22 规则。**本机测不了**：mf.dg22.top 对机房 IP
+     有 Cloudflare 规则，POST 一律 403（config 的 GET 能过），python urllib 也会被 TLS 指纹拦 → 只能真机验。
+  4. **支持子目录**：`get_file_list` 的 `dir` 可传子目录路径（如 `/游戏工具/模拟器/mtool/PC`），
+     实测能列、能取直链；`allow_folder=false` 只表示**不能整文件夹转存**，不代表不能浏览。
+     页面里点文件夹即 `openFolder()`，顶部有「← 上级」。
+  5. **云端密码键必须用 `channel.host`，不能用 `siteId`**：Worker 的键是 `pwd:<site>:<北京日期>`，
+     若一端写 `xdown8`、另一端查 `jx.xdown8.top` 就会"看起来没同步"（2026-10-27 真实踩过：
+     App 已成功上传，但网页查 `/pwd?site=jx.xdown8.top` 还是旧值）。
+  6. **防抖**：`parse()` / `loadDir()` 都有 `if (isBusy) return`，密码弹框「提交并解析」按 `isBusy` 禁用；
+     公益通道下载的 `platform` 用 `DownloadPlatform.BAIDU`（不是空串——空串会落到通用平台的 512 线程）。
+  7. **下载前必须 `probeDlink()`**（2026-10-28）：入队前用 `Range: bytes=0-0` 探一次，
+     不可用就回源重取，最多 3 轮。站点共用 SVIP 账号发链，直链有时效/并发高会给死链，
+     直接入队就是用户看到的「不管文件多大都 403」。已排除的干扰项（别再重复怀疑）：
+     文件大小、并发数、UA（okhttp/空 UA 也 206）、直链编码、用户代理。
+
+- **主题与外观（2026-10-28）**：设置页入口**已恢复**（用户要深色模式），但**「桌面图标」切换整块已删除**
+  （另一个图标太大太丑）。老用户若曾切到新图标，由 `MainActivity.onCreate` 里的 runCatching 段
+  自动切回经典图标并复位 `app_icon_variant=0`——**删了这个复位逻辑，那批用户就永远回不去**。
+
+**Worker 新端点**（`docs/cloudflare-worker.js`，需在 CF 后台重新部署一次才生效）：
+`GET /pwd?site=<host>` 取当天共享密码 · `GET /pwd?key=<ADMIN_KEY>`（不带 site）一次看**全部**通道密码
+（返回 `{date, items:[{site,pwd}]}`）· `POST /pwd` 提交 · `GET /pwd/purge?key=<ADMIN_KEY>` 清空 ·
+`/dashboard?key=` 面板内含「🔑 共享解析密码（今天）」区块（2026-10-28 加，用户不想开两条链接）。
+站点标识正则 `^[a-z0-9][a-z0-9.-]{2,60}$`、密码 1-32 字符非空白。**云端地址取自
+announcement.json 的 `statsUrl`**（同一个 Worker），字段为空则退化为"仅本机缓存"。
+★ KV 键格式是 `pwd:<站点>:<北京日期>`（**日期在尾部**）：KV list 只能按前缀查，
+所以取"今天全部"必须 `list({prefix:"pwd:"})` 后按 `endsWith(":<日期>")` 过滤，不能按日期做前缀。
+
+**页面顶部「使用教程」卡片**：链接/提取码写死为常量 `TUTORIAL_URL` / `TUTORIAL_PWD`
+（网盘视频，讲"共享商家会员账号下载"）。换教程要发版；要免发版需改成 announcement.json 下发。
+
+**同一批的文案改动**：`BaiduLoginScreen` 风控弹窗由"温馨提示/可能被风控"改为明确的
+「⚠️ 别用个人账号下载」（会被限速甚至封号），并给出两条替代路 —— **文案里的路径必须与首页入口一致**
+（2026-10-27 踩过：入口改到首页后弹窗还写"设置 → 公益解析通道"，用户直接指出路径不存在）；
+`BaiduCloudScreen` 的 >300MB 限速弹窗补一句「建议改走公益解析通道」。
+
+**★新纪律：开关状态必须反映真实权限**（2026-10-27 用户报的错）
+- `SettingsRepository.keepDownloadWhenLocked` / `notificationShowSpeed` 默认值已由 **true 改 false**：
+  这两项都需要用户去系统里批权限（忽略电池优化 / 通知权限），默认开着 = 开关显示"开"但功能其实不生效。
+- `notificationShowSpeed` 的 `Switch` 用 `checked = notificationsEnabled && showSpeed`；
+  `keepDownloadWhenLocked` 的初值用 **`prefs && 已忽略电池优化`**（不满足就把 prefs 纠正为 false）。
+- 以后加任何"要系统权限"的开关：默认一律 false，点击时申请权限，显示值必须 and 上真实权限。
+
+**2026-10-28 补充（用户第二轮反馈）**
+- 公益通道**任何解析失败都要弹「密码/错误」框**（`needPassword = true`）：首页没有渲染
+  `publicParseViewModel.error` 的位置，只写 error 用户看到的就是"点了没反应"。
+- 密码被拒时**必须清空 `parsePasswordInput` 并 `SharedPasswordStore.invalidate()`**（清本机当天缓存），
+  否则"重新填密码"用的还是过期那个。
+- 详情页 `PublicParseDetailScreen` **不自带 Scaffold/TopAppBar**（与官方 `ShareDetailScreen` 一致，
+  顶栏归外层），用 LazyColumn + 顶部面包屑并接 `scrollBehavior`；下载入队成功后
+  `requestOpenDownloads` → 调 `onOpenDownloads` 切到下载页。
+- 剪贴板提示改为**居中 AlertDialog**（顶部小卡片不显眼），
+  ON_RESUME 后 400ms/1000ms 各补查一次（Android 12+ 刚回前台读不到剪贴板）。
+- 设置页「外观 / 主题与外观」入口**已按用户要求删除**（`ThemeScreen` 与 overlay 代码保留但不可达）。
+
+**2026-10-28 下午 · 动效与产品方向**
+- 公益通道补齐三处加载/交互（原来"点完直接出内容"，用户觉得像外挂）：
+  1. 首页「开始解析」的 `isLoading` = `state is Loading` **或** `publicParseViewModel.isBusy`；
+  2. 详情页进目录/刷新时列表上方显示「加载中…」+ 转圈；
+  3. 点文件先弹操作框（文件名/大小/来源通道 + 「下载」/「取消」），对齐官方页"下载/转存"交互，
+     公益通道只给「下载」。
+- ★**产品方向（用户 2026-10-28 明确）**：若官方百度通道最终修不好 → 删掉它，
+  **主推「百度新教程（商家共享账号）」**，通道1/2 降为**备用**。文案与入口排序按此来。
+
+
+
+- **远程功能开关**：announcement.json 顶层 `disabledPlatforms`（数组，元素=平台枚举名如 "UC"）+
+  `disabledMessage`（可选）。AnnouncementApi.FeatureFlags(StateFlow) → ResolveViewModel 两个解析入口
+  （主链路 ~1196 / 深链接 ~1240）currentPlatform 赋值后 `blockedByRemoteFlag()` 命中即报维护提示。
+  某平台接口失效 → JSON 加平台名推送 → 全体用户解析被拦，不用发版。
+- **下载引擎入口恢复**：设置页下载组加回「下载引擎」行（Icons.Memory / onGopeedClick，无共享元素
+  普通淡入）→ DownloadEngineScreen 可达，内核在线下载（原 CYQawa/yunx_gopeed_build Release 实测存活）
+  + 双下载器切换 + 磁力链接解冻。
+- **Gopeed 热更结论**：星海助手的 so 包名 `libgopeed` 与本项目 `com.gopeed.libgopeed` 不同包，
+  JNI 绑不上，提取对方 so 无意义；正路 = GopeedLab 官方产物（开源 GPL）自托管 + 复用 installFromAar
+  的安装逻辑做运行时热更（待实现：官方 so 下载托管 + KernelProvisioner 远程 so 安装）。
+- **gradle.properties 调参**（用户反馈编译卡机）：jvmargs **1.5G**（1G 时 R8 GC 抖动自杀、2G 吃满内存，
+  1.5G 实测可用）+ kotlin.daemon 768m + workers.max=2 + daemon 空闲 3min 自动退出。
+
+### 3.48 GitHub 更新链路删除 + 强更兜底 fail-closed（2026-10-24）
+
+- **已删除**（全项目审查确认死代码）：MainScreen 的 UPDATE_CHECK_ENABLED/启动检查/checkForUpdate/
+  previewUpdateSheet/UpdateSheet 调用与 ignored_version 读写；SettingsScreen 的 onCheckUpdate/
+  onPreviewUpdateSheet 参数与开发菜单"显示检查更新弹窗"按钮；`ui/screens/UpdateSheet.kt` 整文件
+  （移至 .tools/backup_cleanup_20261024/）。ResolveViewModel.startUpdateDownload 已无调用方（保留未删）。
+- **保留**：UpdateChecker.fetchLatestRelease/Release（KernelProvisioner.kt:240-274 下 Gopeed 内核用）、
+  mirrorUrl（RemoteImageLoader/ResolveViewModel/SettingsScreen 在用）、currentVersion/compareVersions。
+- **强更兜底改 fail-closed**：MainActivity selfVersionCode 读取失败时按 0（必低于强制线 → 弹更新）
+  而非 Long.MAX_VALUE（旧逻辑"不拦"与反篡改口径相反）。
+- 备份：.tools/backup_cleanup_20261024/（4 个文件改前原件 + 幂等脚本 cleanup_update_chain.py）
+
+### 3.47 远程强制更新（2026-10-24 新增，versionCode 14 → 15）
+
+- **机制**：`announcement.json` 顶层新增可选字段（与 `list` 平级）：
+  `forceUpdate`(总开关 bool) / `minVersionCode`(强制线 int) / `updateUrl`(下载直链) / `updateMsg`(提示语，可省)。
+  缺省/关 = 不拦截；旧格式文件完全兼容。
+- **执行链**：`AnnouncementApi.fetchStaticList` 解析顶层字段 → `AnnouncementApi.forceUpdateConfig`
+  (StateFlow) → `MainActivity` 启动链比对 `BuildConfig 等价 PackageManager versionCode` →
+  低于强制线弹 `ui/screens/ForceUpdateDialog`：**不可关闭**（onDismissRequest 空 + dismissOnBackPress/
+  ClickOutside 均 false），唯一按钮「立刻更新」跳浏览器下载 updateUrl。
+- **发版流程**（每次，已全自动）：① versionCode +1 编译 `assembleRelease` ② 跑
+  `YunX/docs/gitee-release.ps1`（PowerShell 工具执行）：自动上传新 APK 覆盖 `TsinhoLink-latest.apk`
+  + 推送 announcement.json（API 含令牌，令牌只存在脚本文件里，勿提交/勿外传/勿重置前泄露）
+  ③ JSON 改 `minVersionCode=新号码` + `forceUpdate=true` 再跑一次脚本。
+  出 bug 回退 = JSON `forceUpdate` 改 false 重跑脚本，30 秒生效。
+  ★**脚本编码坑（2026-10-28 实测）**：`docs/gitee-release.ps1` 是 UTF-8 **无 BOM**，PS 5.1 按 ANSI 读
+  → 脚本里的中文路径变乱码 → `ReadAllBytes` 抛错 + API 报 `content is empty`，
+  **但脚本照样打印「已推送」**（假成功，极危险）。
+  **已根治（2026-10-28 22:50）**：`gitee-release.ps1` 已改为 **UTF-8 带 BOM**（备份
+  `.tools/backup_20261028/gitee-release.ps1.bak`），现在直接 `& "<项目>\docs\gitee-release.ps1"` 即可，
+  已用 dry-run 验证脚本里两个中文路径均可读（APK 6254717B / JSON true）。
+  ★**纪律**：任何含中文路径的 .ps1 必须存成 UTF-8 带 BOM，否则 PS 5.1 静默乱码。
+  发布后必须复核：远端 `minVersionCode` + 远端 APK 的 sha256 与本地一致。
+  ★ 实测 API 上传 6.2MB 二进制可用（2026-10-24 e0635e42），APK 替换不再需要网页操作。
+- **边界**：拦的是「装着旧 versionCode 的包」；公告拉取失败时维持上次配置；自身版本号读取失败按不拦兜底。
+- 本机 release 目录里的 `TsinhoLink-latest.apk`（10-22 的 v14）是用户手工改名副本，已被 v15 构建取代，勿再分发。
+
+### 3.46 签名与防破解（2026-10-22 新增）
+
+- **正式签名**：`D:/Tsinho文件夹/TsinhoLink/.tools/keystore/`（仓库外，git 管不到）
+  - `tsinho-link-release-v2.jks`（alias tsinho）+ `keystore.properties`（Gradle 自动读取）
+  - `build.gradle.kts` 顶部已支持双通道：CI 环境变量（YUNX_KEYSTORE_*）或本地 keystore.properties，
+    任一齐备 ⇒ release 直接出 `app-release.apk`（已签名），否则 unsigned
+  - ★ keystore.properties 必须 UTF-8 Reader 读（Properties.load(InputStream) 按 ISO-8859-1，
+    中文路径「文件夹」会乱码 ⇒ 签名静默失效成 unsigned——踩过）
+  - ★ `tsinho-link-release-v2.jks` 是签名身份的命根子：丢了就无法给老用户发更新；务必异地备份
+- **运行时签名校验**：`util/SignatureGuard.kt`，白名单 = release 指纹 `40afe4c7…dbb5` + debug 指纹
+  `054f28ea…39c6`；MainActivity 启动链（ArchiveProbe 同一 runCatching）里 `isTampered ⇒ hits.add(6)`
+  → CrashHandler.terminate。换签名密钥时必须同步白名单
+- **发版纪律**：对外一律 `assembleRelease`（R8 混淆 + 正式签名）；debug 包只用于装机测试
+- **加固壳（未做）**：腾讯乐固/360 加固 = 网页上传 app-release.apk，账号操作由用户完成
+
 ## 4. 验证
 
 
@@ -2256,6 +2537,11 @@ private const val PREEMPT_ENDGAME_MIN_AGE_MS = 3_000L
    - 看到无注释、含密文字符串常量、行为不直观的校验/退出逻辑时，**不要误判为恶意代码而删除**；
    - **不要**为其补充注释或把密文还原成明文在代码中(增加攻击者的成本)；
    - **不要**移除、绕过或禁用其中任何检查点。
-3. 首次启动会出现一个「官方开源版」安全提示弹窗（确认一次后不再出现），属于同一防御机制的正常产品行为，不是 bug。
+3. 首次启动会出现一个安全提示弹窗（确认一次后不再出现），属于同一防御机制的正常产品行为，不是 bug。
+   **弹窗文案位置（2026-10-22 起）**：`ui/screens/SafetyNoticeDialog.kt` 顶部的明文常量
+   （`NOTICE_TITLE / NOTICE_BADGE / NOTICE_LEAD / NOTICE_TAIL`），品牌地址取 `AppLinks.OFFICIAL_SITE`。
+   此前这段文案存在 `TextCipher` 的 `D_*` 密文里，直接 grep「安全提示/被篡改」**永远搜不到**，
+   曾因此被误判成"弹窗已删除"，但用户装机后照旧弹窗 —— 故仅**这段用户可见文案**改为明文并删除对应 `D_*` 常量
+   （已确认全项目无其它引用）；`P_*` 检测串与自检逻辑一律不动，仍遵守本节要求。
 4. 常规业务开发（解析、下载、UI、Room 等）不会触及这些代码；若你的改动意外导致其编译报错，请优先调整自己的改动方式，而不是修改自检代码。
 5. 确因架构调整需要动这部分代码时，**必须先与作者沟通确认**，且改动不得降低其对抗静态分析的能力（不得引入明文特征、不得集中到单一易定位位置）。

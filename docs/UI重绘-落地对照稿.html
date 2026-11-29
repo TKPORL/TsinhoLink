@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TsinhoLink · 按 MoePal 实测规范重绘（对照稿）</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --card:#FFFFFF; --line:#E5E5E5; --hair:#F3F3F3;
+    --ink:#111111; --ink2:#8C8C92; --ph:#BFBFC6;
+    --brand:#4F55D9; --brandbg:#EDEEFB; --chip:#F5F5F7;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{margin:0;padding:36px 22px 60px;background:#EFEFF2;color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:0}
+  h1{font-size:19px;margin:0 0 6px;font-weight:700}
+  .lead{font-size:12.5px;color:#6E6E76;margin:0 0 8px;line-height:1.7;max-width:1080px}
+  .spec{font-size:12px;color:#6E6E76;background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;margin:0 0 24px;line-height:1.95;max-width:1080px}
+  .spec b{color:var(--ink)}
+  .row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:298px}
+  .cap{font-size:12px;color:#7A7A83;margin:10px 2px 0;text-align:center}
+
+  .phone{width:298px;height:634px;background:var(--bg);border-radius:26px;position:relative;overflow:hidden;
+    border:1px solid #DEDEE4}
+  .scroll{position:absolute;inset:0;overflow:hidden;padding:0 20px}
+
+  .bar{height:50px;display:grid;place-items:center;position:relative}
+  .bar b{font-size:18px;font-weight:700}
+  .bar .r{position:absolute;right:0;top:15px;display:flex;gap:10px;font-size:14px;color:var(--ink)}
+  .bar .l{position:absolute;left:0;top:14px;color:var(--brand);font-size:15px}
+
+  /* 卡片：白底 + 1px 描边 + 12dp，零投影 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card.flush{padding:0}
+  .gap{height:14px}
+
+  .ph{font-size:15px;color:var(--ph);line-height:1.5}
+  .phbig{min-height:60px}
+  .hr{height:1px;background:var(--hair);margin:14px 0}
+  .btn{margin-top:16px;height:48px;border-radius:12px;background:var(--brand);color:#fff;
+    display:grid;place-items:center;font-size:15px;font-weight:600}
+  .btn.off{background:#F0F0F3;color:#A9A9B0}
+
+  .sec{font-size:13px;color:var(--ink2);padding:0 2px 8px}
+  .pillrow{display:flex;gap:8px;margin-bottom:12px}
+  .pill{background:var(--chip);color:#5F5F68;font-size:12.5px;padding:6px 12px;border-radius:99px}
+  .pill.acc{background:var(--brandbg);color:var(--brand);font-weight:600}
+
+  .rowi{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .rowi+.rowi{border-top:1px solid var(--hair)}
+  .lines{flex:1;min-width:0}
+  .lines b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lines i{display:block;font-style:normal;font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chev{color:#C6C6CC;font-size:17px;line-height:1}
+  .tile{width:38px;height:38px;border-radius:10px;background:var(--chip);display:grid;place-items:center;font-size:14px}
+  .logo{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:600;color:#fff;flex:none}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--brand);display:inline-block;margin-left:5px;vertical-align:2px}
+  .mini{font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:99px;flex:none}
+  .mini.p{background:var(--brandbg);color:var(--brand)}
+  .mini.n{background:var(--chip);color:#6E6E76}
+
+  /* 设置行：独立白卡，间距 8dp，无前置图标 */
+  .srow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .srow .t{font-size:16px;font-weight:600}
+  .srow .d{font-size:12px;color:var(--ink2);margin-top:3px}
+
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;
+    border-top:1px solid var(--hair);display:flex;align-items:center;justify-content:space-around;padding-bottom:5px}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink2)}
+  .tab.on{color:var(--brand);font-weight:600}
+  .tab .g{width:20px;height:20px;border:1.6px solid currentColor;border-radius:5px}
+
+  .prog{height:4px;border-radius:99px;background:#EFEFF2;overflow:hidden;margin-top:10px}
+  .prog i{display:block;height:100%;background:var(--brand)}
+
+  .dim{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+  .dlg{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);background:#fff;
+    border-radius:14px;padding:22px 20px;border:1px solid var(--line)}
+  .dlg h3{margin:0;font-size:18px;text-align:center;font-weight:700}
+  .dlg .tag{display:block;width:max-content;margin:8px auto 0;background:var(--brandbg);color:var(--brand);
+    font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px}
+  .dlg p{margin:16px 0 0;font-size:13px;line-height:1.7;color:var(--ink2)}
+  .uri{margin-top:8px;background:var(--chip);border-radius:10px;padding:10px 12px;font-size:12.5px;
+    color:var(--brand);font-weight:500;display:flex;gap:8px;align-items:center}
+  .dbtn{display:flex;gap:10px;margin-top:18px}
+  .dbtn .a{flex:1;height:44px;border-radius:12px;background:var(--chip);color:#6E6E76;display:grid;place-items:center;font-size:14px}
+  .dbtn .b{flex:1.25;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+
+<h1>TsinhoLink · 按 MoePal 实测规范重绘</h1>
+<p class="lead">下面数值全部来自 MoePal 实机截图的像素测量（859×1920，2.087 px/dp），不是目测仿。</p>
+<div class="spec">
+  <b>实测</b>：底色 <b>#FFFFFF</b>（纯白）· 卡片 <b>#FFFFFF + 1px #E5E5E5 描边</b>（<b>零投影</b>）· 分隔线 #F3F3F3 ·
+  墨色 #111111 · 次要字 #8C8C92 · 主色靛蓝 #5850D0（本项目 #4F55D9）· 圆角 <b>12dp</b>（实测 25px）·
+  左右边距 <b>20dp</b>（实测 39px）· 顶栏 <b>18sp Bold</b> · 行标题 <b>16sp SemiBold</b> · 行高 ≈70dp。
+</div>
+
+<div class="row">
+
+  <div class="col">
+    <div class="phone"><div class="scroll">
+      <div class="bar"><b>TsinhoLink</b><div class="r">📣 🔖</div></div>
+      <div class="card">
+        <div class="ph phbig">粘贴分享链接或包含链接的文本</div>
+        <div class="hr"></div>
+        <div class="ph">提取码（自动识别，可手动修改）</div>
+        <div class="btn off">开始解析</div>
+      </div>
+      <div class="gap"></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:7px"><span style="color:var(--brand)">✔</span>
+          <b style="font-size:16px">支持类型</b></div>
+        <div style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--ink2)">
+          <b style="color:#111">夸克网盘、UC 网盘、迅雷网盘、百度网盘、139 网盘、123 云盘、115 网盘、光鸭云盘、蓝奏云</b>；也支持
+          <b style="color:#111">抖音、小红书、快手、微博、AcFun、哔哩哔哩、Pixiv</b> 的视频与图集。粘贴带提取码的文本会自动识别。
+        </div>
+      </div>
+      <div class="gap"></div>
+      <div class="sec">最近解析</div>
+      <div class="card flush">
+        <div class="rowi"><div class="tile">▶</div><div class="lines"><b>流浪地球3_4K.mp4</b><i>夸克 · 2.1 GB · 12 分钟前</i></div><span class="chev">›</span></div>
+        <div class="rowi"><div class="tile">▤</div><div class="lines"><b>资料包.zip</b><i>百度 · 320 MB · 昨天</i></div><span class="chev">›</span></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><span class="g"></span>解析</div><div class="tab"><span class="g"></span>账号</div>
+      <div class="tab"><span class="g"></span>下载</div><div class="tab"><span class="g"></span>设置</div>
+    </div>
+    </div>
+    <div class="cap">① 解析 · 整卡输入 + 通栏按钮（禁用灰）</div>
+  </div>
+
+  <div class="col">
+    <div class="phone"><div class="scroll">
+      <div class="bar"><b>账号</b><div class="r">📣</div></div>
+      <div class="sec" style="margin-top:4px">网盘账号</div>
+      <div class="card flush" style="margin-bottom:14px">
+        <div class="rowi"><div class="logo" style="background:#4C6EF5">夸</div>
+          <div class="lines"><b>夸克网盘<span class="dot"></span></b><i>已连接 · 昵称阿豪</i></div><span class="chev">⋯</span></div>
+        <div class="rowi"><div class="logo" style="background:#F5A623">UC</div>
+          <div class="lines"><b>UC网盘</b><i>未登录 · 点按登录</i></div><span class="chev">›</span></div>
+        <div class="rowi"><div class="logo" style="background:#2C6BE0">迅</div>
+          <div class="lines"><b>迅雷网盘</b><i>未登录 · 点按登录</i></div><span class="chev">›</span></div>
+        <div class="rowi"><div class="logo" style="background:#2B7CFF">度</div>
+          <div class="lines"><b>百度网盘</b><i>未登录 · 点按登录</i></div><span class="chev">›</span></div>
+      </div>
+      <div class="sec">视频解析</div>
+      <div class="card flush">
+        <div class="rowi"><div class="logo" style="background:#111">抖</div><div class="lines"><b>抖音</b><i>无需登录，直接解析</i></div></div>
+        <div class="rowi"><div class="logo" style="background:#FF2442">书</div><div class="lines"><b>小红书</b><i>未登录</i></div><span class="mini p">登录</span></div>
+        <div class="rowi"><div class="logo" style="background:#FB7299">B</div><div class="lines"><b>哔哩哔哩</b><i>昵称 · 共 2 个账号</i></div><span class="mini n">管理</span></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="g"></span>解析</div><div class="tab on"><span class="g"></span>账号</div>
+      <div class="tab"><span class="g"></span>下载</div><div class="tab"><span class="g"></span>设置</div>
+    </div>
+    </div>
+    <div class="cap">② 账号 · 一张卡多行 + logo 44dp 直出</div>
+  </div>
+
+  <div class="col">
+    <div class="phone"><div class="scroll">
+      <div class="bar"><b>下载</b><div class="r">📣</div></div>
+      <div class="pillrow"><span class="pill acc">全部</span><span class="pill">进行中 1</span><span class="pill">已完成 12</span></div>
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="tile" style="width:40px;height:40px">▶</div>
+          <div class="lines"><b>流浪地球3_4K.mp4</b><i>2.1 GB · 12.4 MB/s · 32 线程</i></div>
+          <span style="color:var(--brand);font-size:13px">⏸</span>
+        </div>
+        <div class="prog"><i style="width:62%"></i></div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="tile" style="width:40px;height:40px">▤</div>
+          <div class="lines"><b>资料包.zip</b><i>已完成 · 320 MB</i></div>
+          <span style="color:var(--brand);font-size:13px">↗</span>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="g"></span>解析</div><div class="tab"><span class="g"></span>账号</div>
+      <div class="tab on"><span class="g"></span>下载</div><div class="tab"><span class="g"></span>设置</div>
+    </div>
+    </div>
+    <div class="cap">③ 下载 · 扁平任务卡 + 细进度条</div>
+  </div>
+
+  <div class="col">
+    <div class="phone"><div class="scroll">
+      <div class="bar"><b>设置</b><div class="r">📣</div></div>
+      <div class="sec" style="margin-top:4px">下载</div>
+      <div class="srow"><div style="flex:1"><div class="t">下载线程数</div><div class="d">按网盘分别设置分片并发数（默认 64）</div></div><span class="chev">›</span></div>
+      <div class="srow"><div style="flex:1"><div class="t">多账号下载</div><div class="d">实验性：多账号轮流取链 / 单文件多源提速</div></div><span class="chev">›</span></div>
+      <div class="srow"><div style="flex:1"><div class="t">下载保存目录</div><div class="d">默认 /storage/emulated/0/Download/TsinhoLink</div></div><span class="chev">›</span></div>
+      <div class="sec" style="margin-top:14px">外观</div>
+      <div class="srow"><div style="flex:1"><div class="t">主题与外观</div><div class="d">品牌蓝紫 · 跟随系统</div></div><span class="chev">›</span></div>
+      <div class="srow"><div style="flex:1"><div class="t">剪贴板识别</div><div class="d">复制分享链接后自动提示</div></div>
+        <span style="width:42px;height:25px;border-radius:99px;background:#2ECC5A;position:relative;flex:none">
+          <span style="position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff"></span></span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="g"></span>解析</div><div class="tab"><span class="g"></span>账号</div>
+      <div class="tab"><span class="g"></span>下载</div><div class="tab on"><span class="g"></span>设置</div>
+    </div>
+    </div>
+    <div class="cap">④ 设置 · 无前置图标 + 16sp 粗标题</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="scroll">
+        <div class="bar"><b>TsinhoLink</b><div class="r">📣 🔖</div></div>
+        <div class="card">
+          <div class="ph phbig">粘贴分享链接或包含链接的文本</div>
+          <div class="hr"></div><div class="ph">提取码（自动识别，可手动修改）</div>
+          <div class="btn off">开始解析</div>
+        </div>
+      </div>
+      <div class="dim"></div>
+      <div class="dlg">
+        <h3>安全提示</h3>
+        <div class="tag">官方正版</div>
+        <p>本应用完全免费，官方地址：</p>
+        <div class="uri"><span>🔗</span><span>https://tsinho.apifox.cn</span></div>
+        <p>若您从非官方渠道获取并被要求付费，说明您下载了被篡改的版本，请立即卸载。</p>
+        <div class="dbtn"><div class="a">复制链接</div><div class="b">2 秒后可关闭</div></div>
+      </div>
+    </div>
+    <div class="cap">⑤ 首启提示 · 文案指向官网</div>
+  </div>
+
+</div>
+</body>
+</html>

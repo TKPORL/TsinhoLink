@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TsinhoLink 首页设计 · 第二组 3 版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #ECEDF1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #14161C; padding: 40px 28px 64px; -webkit-font-smoothing: antialiased;
+  }
+  .pagehead { max-width: 1320px; margin: 0 auto 30px; }
+  .pagehead h1 { font-size: 25px; letter-spacing: -0.4px; }
+  .pagehead p { margin-top: 8px; color: #6A7280; font-size: 13.5px; line-height: 1.75; }
+  .stage { display: flex; gap: 34px; justify-content: center; flex-wrap: wrap; max-width: 1320px; margin: 0 auto; }
+  .col { width: 390px; }
+  .colhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; padding-left: 2px; }
+  .colhead b { font-size: 15px; }
+  .colhead span { font-size: 12px; color: #7A828F; }
+  .phone { width: 390px; height: 844px; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; background: #F6F7FA; }
+  .statusbar { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 12px; font-weight: 600; flex: none; }
+  .body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  .hd { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 16px; }
+  .hd .t1 { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; }
+  .hd .t2 { font-size: 12px; color: #7C8494; margin-top: 4px; }
+  .rdot { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #EBEDF2; display: grid; place-items: center; position: relative; }
+  .dot { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #F04438; border: 1.5px solid #fff; }
+
+  .sec { padding: 22px 20px 0; }
+  .secrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .st { font-size: 13.5px; font-weight: 600; letter-spacing: .2px; }
+  .more { font-size: 12px; color: #98A0AD; }
+
+  /* 品牌色块：渐变 + 白字 + 顶部高光，替代原来的白底细字 */
+  .brand { display: grid; place-items: center; color: #fff; font-weight: 700; font-style: italic;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(20,22,28,.10); }
+  .b-quark { background: linear-gradient(145deg, #4356E0, #7B5CF0); }
+  .b-uc    { background: linear-gradient(145deg, #1FA2FF, #12D8FA); }
+  .b-xun   { background: linear-gradient(145deg, #2D7FF9, #1B5FD0); }
+  .b-baidu { background: linear-gradient(145deg, #3B6EF6, #2A54D6); }
+  .b-p115  { background: linear-gradient(145deg, #F0773A, #E0552A); }
+  .b-p123  { background: linear-gradient(145deg, #35C759, #17A44B); }
+  .b-lan   { background: linear-gradient(145deg, #8E7BEF, #6B55E0); }
+  .b-guang { background: linear-gradient(145deg, #F2C14E, #E39B2E); }
+  .b-bili  { background: linear-gradient(145deg, #FB7299, #E85C86); }
+
+  /* 输入区通用 */
+  .fieldrow { display: flex; align-items: center; gap: 10px; }
+  .ph { font-size: 13.5px; color: #9AA1AC; }
+  .btn-solid { height: 48px; border-radius: 15px; background: linear-gradient(135deg, #4A63E7, #6E54EA);
+    color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 600;
+    box-shadow: 0 6px 16px rgba(74,99,231,.26); }
+
+  /* ---------- D 磁贴 ---------- */
+  .d .pad { padding: 0 18px; }
+  .d .searchcard { background: #fff; border-radius: 20px; border: 1px solid #EBEDF2; padding: 14px 14px 12px; }
+  .d .pastebtn { margin-left: auto; font-size: 12px; color: #4A63E7; background: #EEF1FE; padding: 6px 11px; border-radius: 9px; font-weight: 600; }
+  .d .divider { height: 1px; background: #F1F3F7; margin: 12px 0; }
+  .d .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .d .tile { background: #fff; border: 1px solid #EBEDF2; border-radius: 18px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .d .tile .brand { width: 38px; height: 38px; border-radius: 12px; font-size: 12px; flex: none; }
+  .d .tile .nm { font-size: 13px; font-weight: 600; }
+  .d .tile .sub { font-size: 10.5px; color: #9AA1AC; margin-top: 3px; }
+  .d .recline { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+  .d .recline .brand { width: 34px; height: 34px; border-radius: 11px; font-size: 10px; flex: none; }
+  .d .recline .rn { font-size: 13px; font-weight: 500; }
+  .d .recline .rd { font-size: 11px; color: #9AA1AC; margin-top: 3px; }
+  .d .tabbar { margin-top: auto; background: #fff; border-top: 1px solid #EDEFF4; display: flex; padding: 9px 4px 20px; flex: none; }
+  .d .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: #9AA1AC; }
+  .d .tab.on { color: #4A63E7; font-weight: 600; }
+  .d .tab.on svg { stroke-width: 2.2; }
+
+  /* ---------- E 列表 ---------- */
+  .e { background: #fff; }
+  .e .hd { padding-bottom: 12px; }
+  .e .inputbar { margin: 0 20px; display: flex; align-items: center; gap: 8px; background: #F5F6F9; border-radius: 16px; padding: 6px 6px 6px 14px; }
+  .e .inputbar .ph { flex: 1; font-size: 13px; }
+  .e .parsecircle { width: 40px; height: 40px; border-radius: 13px; background: #4A63E7; display: grid; place-items: center; flex: none; }
+  .e .codeline { margin: 10px 20px 0; font-size: 11.5px; color: #9AA1AC; display: flex; justify-content: space-between; }
+  .e .rows { margin: 4px 20px 0; }
+  .e .row { display: flex; align-items: center; gap: 12px; height: 58px; border-bottom: 1px solid #F2F3F6; }
+  .e .row:last-child { border-bottom: 0; }
+  .e .row .brand { width: 34px; height: 34px; border-radius: 11px; font-size: 10.5px; flex: none; }
+  .e .row .nm { font-size: 14px; font-weight: 500; flex: 1; }
+  .e .row .st2 { font-size: 11px; color: #A3AAB5; }
+  .e .row .chev { color: #C7CCD6; }
+  .e .tabbar { margin-top: auto; border-top: 1px solid #EDEFF4; display: flex; padding: 10px 4px 20px; flex: none; background: #fff; }
+  .e .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10.5px; color: #A3AAB5; }
+  .e .tab.on { color: #14161C; font-weight: 600; }
+  .e .tab .bar { width: 16px; height: 2.5px; border-radius: 2px; background: transparent; }
+  .e .tab.on .bar { background: #4A63E7; }
+
+  /* ---------- F 横滑 ---------- */
+  .f .hd { padding-top: 10px; }
+  .f .hd .t1 { font-size: 24px; }
+  .f .inputcard { margin: 4px 18px 0; background: #fff; border-radius: 24px; padding: 16px; box-shadow: 0 8px 24px rgba(58,64,120,.07); }
+  .f .hint { font-size: 11.5px; color: #A3AAB5; margin-top: 10px; }
+  .f .circlerow { display: flex; gap: 16px; padding: 4px 20px 0; overflow: hidden; }
+  .f .citem { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 58px; flex: none; }
+  .f .citem .brand { width: 54px; height: 54px; border-radius: 50%; font-size: 13px; }
+  .f .citem .nm { font-size: 10.5px; color: #6A7280; }
+  .f .rec { margin: 0 20px 9px; background: #fff; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 11px; }
+  .f .rec .brand { width: 36px; height: 36px; border-radius: 12px; font-size: 10px; flex: none; }
+  .f .tabbar { margin: 0 16px 14px; background: #fff; border-radius: 22px; box-shadow: 0 8px 22px rgba(58,64,120,.10);
+    display: flex; padding: 8px; flex: none; }
+  .f .tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 0; border-radius: 15px;
+    font-size: 11.5px; color: #9AA1AC; }
+  .f .tab.on { background: #EEF1FE; color: #4A63E7; font-weight: 600; }
+
+  .note { max-width: 1320px; margin: 26px auto 0; color: #5C6472; font-size: 13px; line-height: 1.85; }
+  .note b { color: #14161C; }
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <h1>TsinhoLink 首页 · 第二组（换掉图标与布局）</h1>
+  <p>三版都用渐变色块图标（不再是白底细字），布局结构各不相同：D 磁贴网格 / E 竖向列表 / F 横向滑动。和第一组 A 比，信息组织方式完全不一样。</p>
+</div>
+
+<div class="stage">
+
+  <!-- ================= D 磁贴 ================= -->
+  <div class="col">
+    <div class="colhead"><b>D · 磁贴网格</b><span>网盘做成 2 列大磁贴，带登录状态</span></div>
+    <div class="phone d">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="hd">
+          <div><div class="t1">TsinhoLink网盘解析</div><div class="t2">粘贴链接，一键解析下载</div></div>
+          <div style="display:flex;gap:9px">
+            <div class="rdot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></div>
+            <div class="rdot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="pad">
+          <div class="searchcard">
+            <div class="fieldrow">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9AA1AC" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+              <div class="ph">粘贴分享链接或口令…</div>
+              <div class="pastebtn">粘贴</div>
+            </div>
+            <div class="divider"></div>
+            <div class="fieldrow" style="justify-content:space-between">
+              <div class="ph" style="font-size:12.5px">提取码 · 自动识别</div>
+              <div style="font-size:12px;color:#C0C6D0">可选</div>
+            </div>
+            <div class="btn-solid" style="margin-top:12px">开始解析</div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">常用网盘</div><div class="more">全部 10 个 ›</div></div>
+          <div class="tiles">
+            <div class="tile"><div class="brand b-quark">夸</div><div><div class="nm">夸克</div><div class="sub">未登录</div></div></div>
+            <div class="tile"><div class="brand b-uc">UC</div><div><div class="nm">UC 网盘</div><div class="sub">未登录</div></div></div>
+            <div class="tile"><div class="brand b-xun">迅</div><div><div class="nm">迅雷</div><div class="sub">已登录</div></div></div>
+            <div class="tile"><div class="brand b-baidu">百</div><div><div class="nm">百度网盘</div><div class="sub">未登录</div></div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">最近解析</div><div class="more">清空</div></div>
+          <div class="recline"><div class="brand b-quark">夸</div><div><div class="rn">摄影素材合集 2026.zip</div><div class="rd">2 分钟前 · 12 个文件</div></div></div>
+          <div class="recline"><div class="brand b-bili">B</div><div><div class="rn">【4K】城市夜景延时素材.mp4</div><div class="rd">今天 09:12</div></div></div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= E 列表 ================= -->
+  <div class="col">
+    <div class="colhead"><b>E · 竖向列表</b><span>网盘做成列表行，最干净、最不像原版</span></div>
+    <div class="phone e">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="hd">
+          <div><div class="t1">TsinhoLink网盘解析</div><div class="t2">10 个网盘 · 7 个视频平台</div></div>
+          <div style="display:flex;gap:9px">
+            <div class="rdot" style="border-radius:12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></div>
+            <div class="rdot" style="border-radius:12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="inputbar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9AA1AC" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+          <div class="ph">粘贴链接或口令</div>
+          <div class="parsecircle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h13"/><path d="M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="codeline"><span>提取码（自动识别）</span><span>可手动修改</span></div>
+
+        <div class="sec" style="padding-top:20px">
+          <div class="secrow"><div class="st">常用网盘</div><div class="more">管理 ›</div></div>
+          <div class="rows" style="margin:0">
+            <div class="row"><div class="brand b-quark">夸</div><div class="nm">夸克网盘</div><div class="st2">未登录</div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+            <div class="row"><div class="brand b-uc">UC</div><div class="nm">UC 网盘</div><div class="st2">未登录</div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+            <div class="row"><div class="brand b-xun">迅</div><div class="nm">迅雷网盘</div><div class="st2">已登录</div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+            <div class="row"><div class="brand b-baidu">百</div><div class="nm">百度网盘</div><div class="st2">未登录</div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+            <div class="row"><div class="brand b-p115">115</div><div class="nm">115 网盘</div><div class="st2">未登录</div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析<div class="bar"></div></div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号<div class="bar"></div></div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载<div class="bar"></div></div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置<div class="bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= F 横滑 ================= -->
+  <div class="col">
+    <div class="colhead"><b>F · 横向滑动</b><span>网盘做成圆形头像横滑，底部胶囊导航</span></div>
+    <div class="phone f">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="hd">
+          <div><div class="t1">TsinhoLink</div><div class="t2">网盘解析 · 在线预览 · 高速下载</div></div>
+          <div style="display:flex;gap:9px">
+            <div class="rdot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></div>
+            <div class="rdot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="inputcard">
+          <div class="fieldrow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA1AC" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <div class="ph" style="flex:1">粘贴分享链接或口令</div>
+            <div style="width:34px;height:34px;border-radius:11px;background:#EEF1FE;display:grid;place-items:center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A63E7" stroke-width="1.9"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            </div>
+          </div>
+          <div class="btn-solid" style="margin-top:12px">开始解析</div>
+          <div class="hint">自动识别提取码 · 支持 10 个网盘与 7 个视频平台</div>
+        </div>
+
+        <div class="sec" style="padding-top:22px">
+          <div class="secrow" style="padding:0 0 0 0"><div class="st">选择网盘</div><div class="more">全部 ›</div></div>
+        </div>
+        <div class="circlerow">
+          <div class="citem"><div class="brand b-quark">夸</div><div class="nm">夸克</div></div>
+          <div class="citem"><div class="brand b-uc">UC</div><div class="nm">UC</div></div>
+          <div class="citem"><div class="brand b-xun">迅</div><div class="nm">迅雷</div></div>
+          <div class="citem"><div class="brand b-baidu">百</div><div class="nm">百度</div></div>
+          <div class="citem"><div class="brand b-p115">115</div><div class="nm">115</div></div>
+          <div class="citem"><div class="brand b-p123">123</div><div class="nm">123</div></div>
+        </div>
+
+        <div class="sec" style="padding-top:22px">
+          <div class="secrow"><div class="st">最近解析</div><div class="more">清空</div></div>
+        </div>
+        <div class="rec"><div class="brand b-quark">夸</div><div style="flex:1"><div style="font-size:13px;font-weight:500">摄影素材合集 2026.zip</div><div style="font-size:11px;color:#9AA1AC;margin-top:3px">2 分钟前 · 12 个文件</div></div></div>
+        <div class="rec"><div class="brand b-bili">B</div><div style="flex:1"><div style="font-size:13px;font-weight:500">【4K】城市夜景延时素材.mp4</div><div style="font-size:11px;color:#9AA1AC;margin-top:3px">今天 09:12</div></div></div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析</div>
+          <div class="tab"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号</div>
+          <div class="tab"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载</div>
+          <div class="tab"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>图标变化：</b>网盘图标从「白底细字」换成「渐变实心 + 白色粗字 + 内高光」，视觉更重、更清楚；底部导航选中态在 D 加重描边、E 加下划线、F 用胶囊底。<br>
+  <b>继续要更多也可以：</b>告诉我这一组里哪一版的布局方向对，但图标/颜色/圆角还不满意，我按那个方向再迭代一版细节。
+</div>
+
+</body>
+</html>

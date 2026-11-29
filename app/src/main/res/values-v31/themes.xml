@@ -1,0 +1,35 @@
+<!--
+    YunX (云析) - A network drive share-link parser and high-speed downloader for Android.
+    Copyright (C) 2026 CYQawa
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!-- Android 12+ 系统开屏（图标那一下）背景改成纯黑，与新启动图的黑底无缝衔接；
+     系统开屏本身只显示图标、放不了全屏图，全屏图由窗口背景 + Compose 启动层负责 -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.ComposeEmptyActivity" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#0A0A0A</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
+    <style name="Theme.ComposeEmptyActivity.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#0A0A0A</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
+    <style name="Theme.ComposeEmptyActivity.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#0A0A0A</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+</resources>

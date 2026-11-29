@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TsinhoLink 首页设计方向 · 3 版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #ECEDF1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #14161C;
+    padding: 40px 28px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .pagehead { max-width: 1320px; margin: 0 auto 32px; }
+  .pagehead h1 { font-size: 26px; letter-spacing: -0.5px; }
+  .pagehead p { margin-top: 8px; color: #6A7280; font-size: 14px; line-height: 1.7; }
+
+  .stage { display: flex; gap: 34px; justify-content: center; flex-wrap: wrap; max-width: 1320px; margin: 0 auto; }
+  .col { width: 390px; }
+  .colhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; padding-left: 2px; }
+  .colhead b { font-size: 15px; }
+  .colhead span { font-size: 12px; color: #7A828F; }
+
+  .phone {
+    width: 390px; height: 844px; border-radius: 34px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column;
+  }
+  .statusbar { height: 44px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; font-size: 12px; font-weight: 600; flex: none; }
+  .body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* ---------- 通用内容块 ---------- */
+  .header { display: flex; align-items: flex-start; justify-content: space-between; padding: 8px 22px 18px; }
+  .header .t1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .header .t2 { font-size: 12.5px; margin-top: 5px; opacity: .55; }
+  .hicons { display: flex; gap: 10px; }
+  .hicon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; position: relative; }
+  .badge { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #F04438; border: 1.5px solid #fff; }
+
+  .inputcard { margin: 0 18px; padding: 16px; }
+  .field { display: flex; align-items: center; gap: 10px; }
+  .field .ph { font-size: 14px; line-height: 1.55; }
+  .code { margin-top: 12px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .primary { margin-top: 14px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 15px; font-weight: 600; }
+
+  .sec { padding: 20px 22px 0; }
+  .sec .secrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sec .st { font-size: 13.5px; font-weight: 600; }
+  .sec .more { font-size: 12px; opacity: .5; }
+
+  .plats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; }
+  .plat { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .plat .ic { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .plat .nm { font-size: 11px; opacity: .62; }
+
+  .rec { display: flex; align-items: center; gap: 11px; padding: 11px 0; }
+  .rec .ric { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .rec .rtxt { flex: 1; min-width: 0; }
+  .rec .rn { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec .rd { font-size: 11px; opacity: .48; margin-top: 3px; }
+
+  .tabbar { margin-top: auto; display: flex; padding: 10px 6px 22px; flex: none; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; }
+
+  /* ================= A 轻卡片 ================= */
+  .theme-a { background: #F6F7FA; color: #14161C; }
+  .theme-a .statusbar { color: #14161C; }
+  .theme-a .header .t2 { color: #6A7280; opacity: 1; }
+  .theme-a .hicon { background: #fff; border: 1px solid #EBEDF2; }
+  .theme-a .inputcard { background: #fff; border-radius: 22px; border: 1px solid #EBEDF2; box-shadow: 0 1px 2px rgba(20,22,28,.03); }
+  .theme-a .field .ph { color: #98A0AD; }
+  .theme-a .code { color: #6A7280; border-top: 1px solid #F0F2F6; }
+  .theme-a .primary { background: #4A63E7; color: #fff; }
+  .theme-a .plat .ic { background: #fff; border: 1px solid #EBEDF2; color: #4A63E7; }
+  .theme-a .rec { border-bottom: 1px solid #EDEFF4; }
+  .theme-a .rec:last-child { border-bottom: 0; }
+  .theme-a .ric { background: #EEF1FE; color: #4A63E7; }
+  .theme-a .tabbar { background: rgba(255,255,255,.92); border-top: 1px solid #EDEFF4; }
+  .theme-a .tab.on { color: #4A63E7; }
+  .theme-a .tab { color: #9AA1AC; }
+
+  /* ================= B 硬朗工具 ================= */
+  .theme-b { background: #FFFFFF; color: #0F1115; }
+  .theme-b .statusbar { color: #0F1115; }
+  .theme-b .header { padding-bottom: 14px; }
+  .theme-b .header .t1 { font-size: 20px; letter-spacing: 0; }
+  .theme-b .header .t2 { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 11px; color: #8A919C; opacity: 1; }
+  .theme-b .hicon { background: #F5F6F8; border-radius: 9px; }
+  .theme-b .inputcard { background: #FAFAFB; border-radius: 9px; border: 1px solid #E3E5EA; }
+  .theme-b .field .ph { color: #8A919C; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .theme-b .code { color: #6B7280; border-top: 1px dashed #DDE0E6; }
+  .theme-b .primary { background: #fff; color: #4A63E7; border: 1.5px solid #4A63E7; border-radius: 9px; }
+  .theme-b .sec .st { text-transform: none; letter-spacing: .2px; }
+  .theme-b .plat .ic { background: #F5F6F8; border-radius: 9px; color: #4A63E7; border: 1px solid #E3E5EA; }
+  .theme-b .rec { border-bottom: 1px solid #F0F1F4; }
+  .theme-b .rec:last-child { border-bottom: 0; }
+  .theme-b .ric { background: #F5F6F8; border-radius: 9px; color: #4A63E7; }
+  .theme-b .rec .rn { font-size: 13px; }
+  .theme-b .rec .rd { font-family: ui-monospace, Consolas, monospace; }
+  .theme-b .tabbar { border-top: 1px solid #E9EBEF; }
+  .theme-b .tab { color: #98A0AD; }
+  .theme-b .tab.on { color: #4A63E7; }
+
+  /* ================= C 渐变色块 ================= */
+  .theme-c { background: #F4F5F9; color: #14161C; }
+  .theme-c .top { background: linear-gradient(150deg, #4356E0 0%, #6A4DF0 52%, #8C5AF2 100%); padding-bottom: 58px; flex: none; }
+  .theme-c .statusbar { color: #fff; }
+  .theme-c .header .t1 { color: #fff; }
+  .theme-c .header .t2 { color: rgba(255,255,255,.72); opacity: 1; }
+  .theme-c .hicon { background: rgba(255,255,255,.16); color: #fff; }
+  .theme-c .badge { border-color: #5B4BE4; }
+  .theme-c .inputcard { background: #fff; border-radius: 20px; margin-top: -44px; box-shadow: 0 10px 28px rgba(58,64,120,.14); }
+  .theme-c .field .ph { color: #98A0AD; }
+  .theme-c .code { color: #6A7280; border-top: 1px solid #F0F2F6; }
+  .theme-c .primary { background: linear-gradient(135deg, #4A63E7, #7B4FE8); color: #fff; border-radius: 14px; }
+  .theme-c .plat .ic { border-radius: 15px; color: #fff; font-size: 12px; }
+  .theme-c .plat:nth-child(1) .ic { background: #4A63E7; }
+  .theme-c .plat:nth-child(2) .ic { background: #F2994A; }
+  .theme-c .plat:nth-child(3) .ic { background: #2D9CDB; }
+  .theme-c .plat:nth-child(4) .ic { background: #27AE60; }
+  .theme-c .plat:nth-child(5) .ic { background: #EB5757; }
+  .theme-c .plat:nth-child(6) .ic { background: #9B51E0; }
+  .theme-c .plat:nth-child(7) .ic { background: #00B8A9; }
+  .theme-c .plat:nth-child(8) .ic { background: #6B7A99; }
+  .theme-c .rec { background: #fff; border-radius: 14px; padding: 11px 13px; margin-bottom: 9px; }
+  .theme-c .ric { background: #EEF1FE; color: #4A63E7; }
+  .theme-c .tabbar { margin: 0 18px 16px; padding: 10px; background: #fff; border-radius: 20px; box-shadow: 0 6px 20px rgba(58,64,120,.10); }
+  .theme-c .tab { color: #98A0AD; }
+  .theme-c .tab.on { color: #4A63E7; }
+  .theme-c .tab.on .pillo { background: #EEF1FE; }
+  .theme-c .pillo { padding: 5px 12px; border-radius: 10px; margin-bottom: 3px; }
+
+  .note { max-width: 1320px; margin: 26px auto 0; color: #5C6472; font-size: 13px; line-height: 1.85; }
+  .note b { color: #14161C; }
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <h1>TsinhoLink 首页 · 3 个设计方向</h1>
+  <p>三个方案功能完全一样（解析输入 / 常用网盘 / 最近记录 / 底部导航四条），差别只在视觉语言。选一个方向，或说「A 的排版 + C 的配色」这种组合，我按选中的落成 Compose 代码。</p>
+</div>
+
+<div class="stage">
+
+  <!-- ============ A ============ -->
+  <div class="col">
+    <div class="colhead"><b>A · 轻卡片</b><span>白卡 + 细描边 + 大圆角，最接近你要的浅色清爽</span></div>
+    <div class="phone theme-a">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="header">
+          <div>
+            <div class="t1">TsinhoLink网盘解析</div>
+            <div class="t2">粘贴链接，一键解析下载</div>
+          </div>
+          <div class="hicons">
+            <div class="hicon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+              <span class="badge"></span>
+            </div>
+            <div class="hicon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#14161C" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="inputcard">
+          <div class="field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA1AC" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <div class="ph">粘贴分享链接或口令…</div>
+          </div>
+          <div class="code"><span>提取码（自动识别）</span><span style="opacity:.5">可选</span></div>
+          <div class="primary">开始解析</div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">常用网盘</div><div class="more">全部 10 个 ›</div></div>
+          <div class="plats">
+            <div class="plat"><div class="ic">夸</div><div class="nm">夸克</div></div>
+            <div class="plat"><div class="ic">UC</div><div class="nm">UC</div></div>
+            <div class="plat"><div class="ic">迅</div><div class="nm">迅雷</div></div>
+            <div class="plat"><div class="ic">百</div><div class="nm">百度</div></div>
+            <div class="plat"><div class="ic">115</div><div class="nm">115</div></div>
+            <div class="plat"><div class="ic">123</div><div class="nm">123</div></div>
+            <div class="plat"><div class="ic">蓝</div><div class="nm">蓝奏云</div></div>
+            <div class="plat"><div class="ic">光</div><div class="nm">光鸭</div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">最近解析</div><div class="more">清空</div></div>
+          <div class="rec">
+            <div class="ric"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h11"/></svg></div>
+            <div class="rtxt"><div class="rn">摄影素材合集 2026.zip</div><div class="rd">夸克 · 2 分钟前</div></div>
+          </div>
+          <div class="rec">
+            <div class="ric"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div>
+            <div class="rtxt"><div class="rn">【4K】城市夜景延时素材.mp4</div><div class="rd">哔哩哔哩 · 今天 09:12</div></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ B ============ -->
+  <div class="col">
+    <div class="colhead"><b>B · 硬朗工具</b><span>小圆角 + 分割线 + 等宽字体，像专业下载器</span></div>
+    <div class="phone theme-b">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="header">
+          <div>
+            <div class="t1">TsinhoLink网盘解析</div>
+            <div class="t2">v1.3.0 · 10 网盘 / 7 视频平台</div>
+          </div>
+          <div class="hicons">
+            <div class="hicon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F1115" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+              <span class="badge"></span>
+            </div>
+            <div class="hicon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F1115" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="inputcard">
+          <div class="field">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8A919C" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <div class="ph">pan.quark.cn/s/xxxx…</div>
+          </div>
+          <div class="code"><span>提取码</span><span style="opacity:.55">自动识别 · 可手改</span></div>
+          <div class="primary">开始解析</div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">常用网盘</div><div class="more">10 个全部 ›</div></div>
+          <div class="plats">
+            <div class="plat"><div class="ic">夸</div><div class="nm">夸克</div></div>
+            <div class="plat"><div class="ic">UC</div><div class="nm">UC</div></div>
+            <div class="plat"><div class="ic">迅</div><div class="nm">迅雷</div></div>
+            <div class="plat"><div class="ic">百</div><div class="nm">百度</div></div>
+            <div class="plat"><div class="ic">115</div><div class="nm">115</div></div>
+            <div class="plat"><div class="ic">123</div><div class="nm">123</div></div>
+            <div class="plat"><div class="ic">蓝</div><div class="nm">蓝奏云</div></div>
+            <div class="plat"><div class="ic">光</div><div class="nm">光鸭</div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">最近解析</div><div class="more">清空</div></div>
+          <div class="rec">
+            <div class="ric"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h11"/></svg></div>
+            <div class="rtxt"><div class="rn">摄影素材合集 2026.zip</div><div class="rd">QUARK · 2min</div></div>
+          </div>
+          <div class="rec">
+            <div class="ric"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div>
+            <div class="rtxt"><div class="rn">【4K】城市夜景延时素材.mp4</div><div class="rd">BILIBILI · 09:12</div></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析</div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号</div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载</div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ C ============ -->
+  <div class="col">
+    <div class="colhead"><b>C · 渐变色块</b><span>渐变头部 + 彩色网盘图标 + 悬浮导航，观感最活泼</span></div>
+    <div class="phone theme-c">
+      <div class="body">
+        <div class="top">
+          <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="header">
+            <div>
+              <div class="t1">TsinhoLink网盘解析</div>
+              <div class="t2">粘贴链接，解析即下</div>
+            </div>
+            <div class="hicons">
+              <div class="hicon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                <span class="badge"></span>
+              </div>
+              <div class="hicon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inputcard">
+          <div class="field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA1AC" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <div class="ph">粘贴分享链接或口令…</div>
+          </div>
+          <div class="code"><span>提取码（自动识别）</span><span style="opacity:.5">可选</span></div>
+          <div class="primary">开始解析</div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">常用网盘</div><div class="more">全部 10 个 ›</div></div>
+          <div class="plats">
+            <div class="plat"><div class="ic">夸</div><div class="nm">夸克</div></div>
+            <div class="plat"><div class="ic">UC</div><div class="nm">UC</div></div>
+            <div class="plat"><div class="ic">迅</div><div class="nm">迅雷</div></div>
+            <div class="plat"><div class="ic">百</div><div class="nm">百度</div></div>
+            <div class="plat"><div class="ic">115</div><div class="nm">115</div></div>
+            <div class="plat"><div class="ic">123</div><div class="nm">123</div></div>
+            <div class="plat"><div class="ic">蓝</div><div class="nm">蓝奏云</div></div>
+            <div class="plat"><div class="ic">光</div><div class="nm">光鸭</div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="secrow"><div class="st">最近解析</div><div class="more">清空</div></div>
+          <div class="rec">
+            <div class="ric"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h11"/></svg></div>
+            <div class="rtxt"><div class="rn">摄影素材合集 2026.zip</div><div class="rd">夸克 · 2 分钟前</div></div>
+          </div>
+          <div class="rec">
+            <div class="ric"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div>
+            <div class="rtxt"><div class="rn">【4K】城市夜景延时素材.mp4</div><div class="rd">哔哩哔哩 · 今天 09:12</div></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><span class="pillo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>解析</div>
+          <div class="tab"><span class="pillo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>账号</div>
+          <div class="tab"><span class="pillo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></span>下载</div>
+          <div class="tab"><span class="pillo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg></span>设置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>怎么选：</b>回一句「A」「B」「C」即可；想混搭就说清哪一部分要谁，例如「A 的卡片 + C 的顶部渐变」。<br>
+  <b>落地范围：</b>选中后先只改首页 + 底部导航，你装上确认手感，再依次推设置页、下载页、网盘列表，每步都能单独回滚。
+</div>
+
+</body>
+</html>

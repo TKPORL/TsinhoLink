@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TsinhoLink · 方案B 加强版 · 轻调 / 浓调</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#161519;color:#E8E6EC;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:48px 24px 96px}
+.page-head{max-width:1360px;margin:0 auto 40px}
+.page-head h1{font-size:26px;font-weight:700}
+.page-head p{color:#9B97A6;font-size:14px;margin-top:10px;line-height:1.7}
+.variant{max-width:1360px;margin:0 auto 72px}
+.v-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.v-head h2{font-size:20px;font-weight:700}
+.v-head .tag{font-size:12px;color:#8F8B9C;background:#242229;border-radius:999px;padding:4px 12px}
+.v-desc{color:#9B97A6;font-size:13.5px;line-height:1.7;margin-bottom:20px;max-width:820px}
+.phones{display:flex;gap:28px;flex-wrap:wrap}
+.phone{width:375px;height:812px;border-radius:44px;background:#000;padding:10px;flex:0 0 auto;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column}
+.status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;flex:0 0 auto;position:relative;z-index:5}
+.status .r{font-size:11px}
+.body{flex:1;overflow:hidden;padding:0 18px;position:relative;z-index:2}
+.tabbar{flex:0 0 auto;position:relative;z-index:5}
+.tabbar .in{display:flex;padding:8px 10px 20px}
+.tb{flex:1;text-align:center;font-size:10.5px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.tb .ic{width:24px;height:24px;border-radius:8px;display:block}
+.tb.on{font-weight:700}
+.hero-c{text-align:center;padding:26px 0 18px}
+.hero-c .lg{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;font-style:italic}
+.hero-c h1{font-size:24px;font-weight:800}
+.hero-c .sub{font-size:13px;font-weight:600;margin-top:10px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chip{font-size:11.5px;font-weight:600;padding:6px 13px;border-radius:999px}
+.card{border-radius:22px;padding:16px;margin-bottom:12px}
+.sec{font-size:12.5px;font-weight:700;margin:16px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec .more{font-size:11px;font-weight:400;opacity:.55}
+.sec .dot{display:inline-block;width:7px;height:7px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.irow{display:flex;align-items:center;gap:12px;padding:11px 2px}
+.irow+.irow{border-top:1px solid var(--hair)}
+.itile{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.irow .tt{flex:1;min-width:0}
+.irow .t1{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .t2{font-size:11.5px;margin-top:2px;opacity:.6}
+.arr{opacity:.35;font-size:16px}
+.input-card{padding:16px 16px 14px}
+.fk-input{font-size:13.5px;padding:6px 2px 14px;opacity:.42}
+.in-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--hair);padding-top:12px}
+.code{font-size:12px;opacity:.6;flex:1}
+.btn-p{border:none;border-radius:999px;padding:11px 22px;font-size:13.5px;font-weight:700;color:#fff;cursor:default}
+.banner{border-radius:22px;padding:16px 18px;margin-bottom:12px;color:#fff;position:relative;overflow:hidden}
+.banner .b1{font-size:14.5px;font-weight:700}
+.banner .b2{font-size:11.5px;opacity:.85;margin-top:4px}
+.banner .go{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.22);border-radius:999px;font-size:11.5px;font-weight:600;padding:7px 14px}
+.glabel{font-size:11.5px;font-weight:700;letter-spacing:.4px;margin:14px 2px 8px;opacity:.55}
+.pbar{height:4px;border-radius:99px;background:var(--hair);margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:9px 0;border-radius:999px}
+.tabs{display:flex;gap:18px;font-size:13px;margin-bottom:12px;padding:0 2px}
+.tabs span{opacity:.5;padding-bottom:6px}
+.tabs .on{opacity:1;font-weight:700;border-bottom:2px solid var(--acc)}
+
+/* ========== B+ 轻调 · 有彩但不抢 ========== */
+.vB1 .screen{background:#FAF9FD;color:#1C1B22;--acc:#5B54B8;--hair:rgba(120,110,160,.13)}
+.vB1 .screen::before{content:"";position:absolute;inset:-30% -25% auto;height:115%;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(320px 320px at 12% 8%,rgba(240,183,224,.62),transparent 68%),
+  radial-gradient(360px 360px at 88% 14%,rgba(178,192,244,.66),transparent 68%),
+  radial-gradient(300px 300px at 62% 34%,rgba(212,190,244,.52),transparent 70%),
+  radial-gradient(360px 300px at 20% 96%,rgba(190,214,244,.42),transparent 72%),
+  radial-gradient(300px 260px at 90% 88%,rgba(228,196,238,.38),transparent 72%)}
+.vB1 .status{color:#1C1B22}
+.vB1 .card{background:rgba(255,255,255,.66);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 28px rgba(96,84,140,.10)}
+.vB1 .hero-c .lg{background:linear-gradient(140deg,#6A63C9,#8E6FDF);box-shadow:0 10px 24px rgba(106,99,201,.35)}
+.vB1 .chip{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.92);color:#45425A;backdrop-filter:blur(8px)}
+.vB1 .chips .c1{background:rgba(244,205,231,.5);border-color:rgba(255,255,255,.9);color:#8A4E77}
+.vB1 .chips .c2{background:rgba(198,210,246,.5);border-color:rgba(255,255,255,.9);color:#4A5BA8}
+.vB1 .chips .c3{background:rgba(221,203,246,.5);border-color:rgba(255,255,255,.9);color:#6E55A0}
+.vB1 .chips .c4{background:rgba(190,226,236,.5);border-color:rgba(255,255,255,.9);color:#3E7E93}
+.vB1 .btn-p{background:linear-gradient(135deg,#5B54B8,#7E68D4);box-shadow:0 6px 18px rgba(101,92,196,.35)}
+.vB1 .itile{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);color:#5B54B8}
+.vB1 .sec .dot{background:linear-gradient(135deg,#E39BD0,#8FA5EC)}
+.vB1 .tabbar .in{margin:0 14px 14px;background:rgba(255,255,255,.7);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 10px 28px rgba(96,84,140,.13)}
+.vB1 .tb{color:#8B8898}
+.vB1 .tb .ic{background:transparent;border:1.5px solid #C9C6D6}
+.vB1 .tb.on{color:#5B54B8}
+.vB1 .tb.on .ic{background:linear-gradient(135deg,#6A63C9,#8E6FDF);border:none;box-shadow:0 4px 12px rgba(106,99,201,.4)}
+.vB1 .pbar i{background:linear-gradient(90deg,#8FA5EC,#B493E4)}
+.vB1 .banner{background:linear-gradient(135deg,#6A63C9,#9A79E2 55%,#C793DC);box-shadow:0 10px 26px rgba(122,99,201,.35)}
+.vB1 .tabs .on{border-color:#5B54B8}
+
+/* ========== B++ 浓调 · 氛围拉满 ========== */
+.vB2 .screen{background:#F7F5FC;color:#1C1B22;--acc:#6A5AD0;--hair:rgba(130,115,180,.16)}
+.vB2 .screen::before{content:"";position:absolute;inset:-20% -20% auto;height:110%;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(300px 300px at 8% 4%,rgba(244,170,222,.75),transparent 66%),
+  radial-gradient(340px 340px at 92% 10%,rgba(160,178,246,.8),transparent 66%),
+  radial-gradient(280px 280px at 55% 28%,rgba(204,176,248,.66),transparent 68%),
+  radial-gradient(320px 280px at 12% 98%,rgba(172,200,248,.55),transparent 70%),
+  radial-gradient(280px 240px at 92% 92%,rgba(230,178,240,.55),transparent 70%)}
+.vB2 .screen::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 60%,rgba(247,245,252,0) 100%)}
+.vB2 .status{color:#1C1B22}
+.vB2 .card{background:rgba(255,255,255,.58);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 30px rgba(104,88,160,.13)}
+.vB2 .hero-c .lg{background:linear-gradient(140deg,#7A66D6,#B07CE0);box-shadow:0 12px 28px rgba(122,102,214,.45)}
+.vB2 .chip{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.95);color:#45405E;backdrop-filter:blur(8px)}
+.vB2 .chips .c1{background:rgba(247,196,230,.62);color:#95487C}
+.vB2 .chips .c2{background:rgba(186,199,248,.62);color:#4553AC}
+.vB2 .chips .c3{background:rgba(219,196,248,.62);color:#6E4FAC}
+.vB2 .chips .c4{background:rgba(178,226,238,.62);color:#3A8298}
+.vB2 .btn-p{background:linear-gradient(135deg,#6A5AD0,#9A74E2);box-shadow:0 8px 20px rgba(116,98,212,.42)}
+.vB2 .itile{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);color:#6A5AD0}
+.vB2 .sec .dot{background:linear-gradient(135deg,#E88BD4,#8FA5EC)}
+.vB2 .tabbar .in{margin:0 14px 14px;background:rgba(255,255,255,.62);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.95);border-radius:26px;box-shadow:0 12px 32px rgba(104,88,160,.18)}
+.vB2 .tb{color:#8B8898}
+.vB2 .tb .ic{background:transparent;border:1.5px solid #C9C6D6}
+.vB2 .tb.on{color:#6A5AD0}
+.vB2 .tb.on .ic{background:linear-gradient(135deg,#7A66D6,#B07CE0);border:none;box-shadow:0 4px 14px rgba(122,102,214,.5)}
+.vB2 .pbar i{background:linear-gradient(90deg,#8FA5EC,#C08ADF)}
+.vB2 .banner{background:linear-gradient(135deg,#7A66D6,#A87AE4 50%,#DB8FD8);box-shadow:0 12px 30px rgba(134,105,214,.45)}
+.vB2 .tabs .on{border-color:#6A5AD0}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>方案 B 加强版 · 轻调 / 浓调</h1>
+  <p>保持 B 的磨砂玻璃骨架，专治单调：光斑从 3 团加到 5 团且更彩（粉/蓝/紫/青）、logo 和按钮换同族渐变、chip 按内容带色、进度条渐变、底栏选中项加渐变光晕，首页加一张渐变横幅做视觉锚点。轻调（B+）彩而不抢，浓调（B++）氛围拉满。</p>
+</div>
+
+<!-- ============ B+ 轻调 ============ -->
+<div class="variant vB1">
+  <div class="v-head"><h2>B+ · 轻调</h2><span class="tag">彩而不抢，日常用最稳</span></div>
+  <div class="v-desc">光斑柔但明显，彩色只落在 chip / 渐变点 / 选中态 / 横幅四处，卡片和文字保持安静。</div>
+  <div class="phones">
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="hero-c" style="padding-top:30px">
+          <div class="lg">TL</div>
+          <h1>TsinhoLink</h1>
+          <div class="sub" style="opacity:.65;font-weight:500">粘贴链接，解析即下</div>
+          <div class="chips"><span class="chip c1">10 大网盘</span><span class="chip c2">7 大视频平台</span><span class="chip c3">分片下载</span><span class="chip c4">完全免费</span></div>
+        </div>
+        <div class="card input-card">
+          <div class="fk-input">粘贴分享链接或包含链接的文本…</div>
+          <div class="in-row"><span class="code">提取码 · 自动识别</span><button class="btn-p">开始解析</button></div>
+        </div>
+        <div class="banner"><div class="b1">✦ 全新分片引擎</div><div class="b2">多源并发下载，速度提升最高 8 倍</div><span class="go">了解详情</span></div>
+        <div class="sec"><span><i class="dot"></i>最近解析</span><span class="more">全部 ›</span></div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="itile" style="background:rgba(244,205,231,.55);color:#A05588">▶</div><div class="tt"><div class="t1">4K修复版-正片.mp4</div><div class="t2">夸克 · 2.1 GB · 5 分钟前</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:rgba(186,199,248,.55);color:#4A5BA8">▦</div><div class="tt"><div class="t1">旅行图集.zip</div><div class="t2">UC · 186 MB · 1 小时前</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb on"><span class="ic"></span>解析</div>
+        <div class="tb"><span class="ic"></span>网盘</div>
+        <div class="tb"><span class="ic"></span>传输</div>
+        <div class="tb"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="sec" style="font-size:20px;margin-top:14px">网盘<span class="more">管理 ›</span></div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="itile" style="background:#E8F1FD;color:#2E7BD6">夸</div><div class="tt"><div class="t1">夸克网盘</div><div class="t2">已登录 · SVIP</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#E7F0FB;color:#2B6BD4">U</div><div class="tt"><div class="t1">UC 网盘</div><div class="t2">已登录</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#EAF7EE;color:#3BA35C">百</div><div class="tt"><div class="t1">百度网盘</div><div class="t2">未登录 · 点按登录</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#FDEEEA;color:#D65A3E">迅</div><div class="tt"><div class="t1">迅雷云盘</div><div class="t2">未登录 · 点按登录</div></div><span class="arr">›</span></div>
+        </div>
+        <div class="sec"><span><i class="dot"></i>视频平台</span></div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="itile" style="background:#FCEBEC;color:#D8454F">抖</div><div class="tt"><div class="t1">抖音</div><div class="t2">已登录 · 图集/视频</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#EAF2FB;color:#4A8AD4">B</div><div class="tt"><div class="t1">哔哩哔哩</div><div class="t2">已登录</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb"><span class="ic"></span>解析</div>
+        <div class="tb on"><span class="ic"></span>网盘</div>
+        <div class="tb"><span class="ic"></span>传输</div>
+        <div class="tb"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="sec" style="font-size:20px;margin-top:14px">传输</div>
+        <div class="seg"><span style="background:linear-gradient(135deg,#5B54B8,#7E68D4);color:#fff;box-shadow:0 4px 12px rgba(101,92,196,.3)">下载</span><span style="background:rgba(255,255,255,.66);color:#5A5768">上传</span></div>
+        <div class="tabs"><span class="on">全部 6</span><span>进行中 2</span><span>已完成 4</span><span>失败</span></div>
+        <div class="card">
+          <div class="irow" style="border:none;padding-top:2px"><div class="itile" style="background:rgba(244,205,231,.55);color:#A05588">▶</div><div class="tt"><div class="t1">4K修复版-正片.mp4</div><div class="t2">63.2 MB / 2.1 GB · 8 线程</div><div class="pbar"><i style="width:38%"></i></div></div><span class="arr">⏸</span></div>
+        </div>
+        <div class="card">
+          <div class="irow" style="border:none;padding-top:2px"><div class="itile" style="background:rgba(186,199,248,.55);color:#4A5BA8">▦</div><div class="tt"><div class="t1">旅行图集.zip</div><div class="t2">186 MB · 已完成</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:rgba(178,226,238,.55);color:#3A8298">♪</div><div class="tt"><div class="t1">Live 现场剪辑.mp4</div><div class="t2">742 MB · 已完成</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb"><span class="ic"></span>解析</div>
+        <div class="tb"><span class="ic"></span>网盘</div>
+        <div class="tb on"><span class="ic"></span>传输</div>
+        <div class="tb"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="sec" style="font-size:20px;margin-top:14px">我的</div>
+        <div class="glabel">下载设置</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="tt"><div class="t1">下载线程数</div><div class="t2">默认 64</div></div><span class="arr">64 ›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">同时下载任务数</div><div class="t2">默认 8</div></div><span class="arr">8 ›</span></div>
+        </div>
+        <div class="glabel">通用</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="tt"><div class="t1">主题与外观</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">清除缓存</div><div class="t2">126 MB</div></div><span class="arr">›</span></div>
+        </div>
+        <div class="glabel">关于</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="tt"><div class="t1">官方网站</div><div class="t2">tsinho.apifox.cn</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">QQ 交流群</div><div class="t2">群号 1081159850</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">赞助</div><div class="t2">请作者喝杯咖啡</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb"><span class="ic"></span>解析</div>
+        <div class="tb"><span class="ic"></span>网盘</div>
+        <div class="tb"><span class="ic"></span>传输</div>
+        <div class="tb on"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+  </div>
+</div>
+
+<!-- ============ B++ 浓调 ============ -->
+<div class="variant vB2">
+  <div class="v-head"><h2>B++ · 浓调</h2><span class="tag">氛围拉满，最不单调</span></div>
+  <div class="v-desc">光斑更大更饱和、几乎每屏四角都有颜色；卡片更透、彩色投影更重；适合喜欢「每屏都有惊喜」的感觉，代价是文字区域附近颜色偏多。</div>
+  <div class="phones">
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="hero-c" style="padding-top:30px">
+          <div class="lg">TL</div>
+          <h1>TsinhoLink</h1>
+          <div class="sub" style="opacity:.65;font-weight:500">粘贴链接，解析即下</div>
+          <div class="chips"><span class="chip c1">10 大网盘</span><span class="chip c2">7 大视频平台</span><span class="chip c3">分片下载</span><span class="chip c4">完全免费</span></div>
+        </div>
+        <div class="card input-card">
+          <div class="fk-input">粘贴分享链接或包含链接的文本…</div>
+          <div class="in-row"><span class="code">提取码 · 自动识别</span><button class="btn-p">开始解析</button></div>
+        </div>
+        <div class="banner"><div class="b1">✦ 全新分片引擎</div><div class="b2">多源并发下载，速度提升最高 8 倍</div><span class="go">了解详情</span></div>
+        <div class="sec"><span><i class="dot"></i>最近解析</span><span class="more">全部 ›</span></div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="itile" style="background:rgba(247,196,230,.66);color:#A05588">▶</div><div class="tt"><div class="t1">4K修复版-正片.mp4</div><div class="t2">夸克 · 2.1 GB · 5 分钟前</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:rgba(186,199,248,.66);color:#4553AC">▦</div><div class="tt"><div class="t1">旅行图集.zip</div><div class="t2">UC · 186 MB · 1 小时前</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb on"><span class="ic"></span>解析</div>
+        <div class="tb"><span class="ic"></span>网盘</div>
+        <div class="tb"><span class="ic"></span>传输</div>
+        <div class="tb"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="sec" style="font-size:20px;margin-top:14px">网盘<span class="more">管理 ›</span></div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="itile" style="background:#E8F1FD;color:#2E7BD6">夸</div><div class="tt"><div class="t1">夸克网盘</div><div class="t2">已登录 · SVIP</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#E7F0FB;color:#2B6BD4">U</div><div class="tt"><div class="t1">UC 网盘</div><div class="t2">已登录</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#EAF7EE;color:#3BA35C">百</div><div class="tt"><div class="t1">百度网盘</div><div class="t2">未登录 · 点按登录</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#FDEEEA;color:#D65A3E">迅</div><div class="tt"><div class="t1">迅雷云盘</div><div class="t2">未登录 · 点按登录</div></div><span class="arr">›</span></div>
+        </div>
+        <div class="sec"><span><i class="dot"></i>视频平台</span></div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="itile" style="background:#FCEBEC;color:#D8454F">抖</div><div class="tt"><div class="t1">抖音</div><div class="t2">已登录 · 图集/视频</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:#EAF2FB;color:#4A8AD4">B</div><div class="tt"><div class="t1">哔哩哔哩</div><div class="t2">已登录</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb"><span class="ic"></span>解析</div>
+        <div class="tb on"><span class="ic"></span>网盘</div>
+        <div class="tb"><span class="ic"></span>传输</div>
+        <div class="tb"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="sec" style="font-size:20px;margin-top:14px">传输</div>
+        <div class="seg"><span style="background:linear-gradient(135deg,#6A5AD0,#9A74E2);color:#fff;box-shadow:0 4px 14px rgba(116,98,212,.35)">下载</span><span style="background:rgba(255,255,255,.6);color:#5A5768">上传</span></div>
+        <div class="tabs"><span class="on">全部 6</span><span>进行中 2</span><span>已完成 4</span><span>失败</span></div>
+        <div class="card">
+          <div class="irow" style="border:none;padding-top:2px"><div class="itile" style="background:rgba(247,196,230,.66);color:#A05588">▶</div><div class="tt"><div class="t1">4K修复版-正片.mp4</div><div class="t2">63.2 MB / 2.1 GB · 8 线程</div><div class="pbar"><i style="width:38%"></i></div></div><span class="arr">⏸</span></div>
+        </div>
+        <div class="card">
+          <div class="irow" style="border:none;padding-top:2px"><div class="itile" style="background:rgba(186,199,248,.66);color:#4553AC">▦</div><div class="tt"><div class="t1">旅行图集.zip</div><div class="t2">186 MB · 已完成</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="itile" style="background:rgba(178,226,238,.66);color:#3A8298">♪</div><div class="tt"><div class="t1">Live 现场剪辑.mp4</div><div class="t2">742 MB · 已完成</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb"><span class="ic"></span>解析</div>
+        <div class="tb"><span class="ic"></span>网盘</div>
+        <div class="tb on"><span class="ic"></span>传输</div>
+        <div class="tb"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="r">●●●</span></div>
+      <div class="body">
+        <div class="sec" style="font-size:20px;margin-top:14px">我的</div>
+        <div class="glabel">下载设置</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="tt"><div class="t1">下载线程数</div><div class="t2">默认 64</div></div><span class="arr">64 ›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">同时下载任务数</div><div class="t2">默认 8</div></div><span class="arr">8 ›</span></div>
+        </div>
+        <div class="glabel">通用</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="tt"><div class="t1">主题与外观</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">清除缓存</div><div class="t2">126 MB</div></div><span class="arr">›</span></div>
+        </div>
+        <div class="glabel">关于</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="irow"><div class="tt"><div class="t1">官方网站</div><div class="t2">tsinho.apifox.cn</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">QQ 交流群</div><div class="t2">群号 1081159850</div></div><span class="arr">›</span></div>
+          <div class="irow"><div class="tt"><div class="t1">赞助</div><div class="t2">请作者喝杯咖啡</div></div><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="in">
+        <div class="tb"><span class="ic"></span>解析</div>
+        <div class="tb"><span class="ic"></span>网盘</div>
+        <div class="tb"><span class="ic"></span>传输</div>
+        <div class="tb on"><span class="ic"></span>我的</div>
+      </div></div>
+    </div></div>
+
+  </div>
+</div>
+
+</body>
+</html>

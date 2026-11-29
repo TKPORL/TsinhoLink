@@ -1,0 +1,65 @@
+{
+  "_使用说明": "【强制更新操作备忘】①发新版：先编译新包(versionCode+1) → Gitee网页把旧包删掉、新包重传为同名 TsinhoLink-latest.apk → 把本文件 minVersionCode 改成新版本号 → forceUpdate 改 true → 跑脚本推送。②临时关闭强制更新：forceUpdate 改 false，再跑一次脚本。③推送脚本命令：pwsh -File \"D:\\Tsinho文件夹\\TsinhoLink\\YunX\\docs\\gitee-upload.ps1\"（每次改完本文件都要跑一次才生效）。④效果：低于 minVersionCode 的版本启动时被全屏拦截，只有「立刻更新」；forceUpdate=false 时谁都不拦。⑤App 内字段含义：minVersionCode=低于此号码的版本被拦；updateUrl=弹窗按钮跳的下载地址（固定不变，改的是 Gitee 上的包）。",
+  "forceUpdate": true,
+  "minVersionCode": 18,
+  "statsUrl": "https://tsinholink.tsinhovpn.us.ci",
+  "updateUrl": "https://gitee.com/Tihox/tsinho-link/raw/master/TsinhoLink-latest.apk",
+  "updateMsg": "",
+  "list": [
+    {
+      "id": "20261022-qq-and-sponsor",
+      "title": "官方QQ群聊",
+      "summary": "TsinhoLink 完全免费 · 不收费无广告 · QQ群/TG频道与赞助入口",
+      "content": "📢 置顶公告\n\nTsinhoLink 是一款完全免费的网盘解析软件。\n\n🚫 不收费、无广告、不采集隐私数据\n\nTelegram频道：https://t.me/Tsinhox\n\nTsinhoLink 完全免费，所有功能无需捐赠即可正常使用。如果你觉得它帮到了你，愿意的话可以扫码表达一下心意，你的支持会成为持续维护与更新的动力～\n\n你的使用与支持，就是这个项目继续更新的动力",
+      "coverImage": "https://gitee.com/Tihox/tsinho-link/raw/master/0_IMG_3443.jpeg",
+      "images": [
+        "https://gitee.com/Tihox/tsinho-link/raw/master/0_IMG_3443.jpeg",
+        "https://gitee.com/Tihox/tsinho-link/raw/master/1_IMG_3444.jpeg",
+        "https://gitee.com/Tihox/tsinho-link/raw/master/2_IMG_3445.jpeg",
+        "https://gitee.com/Tihox/tsinho-link/raw/master/IMG_3442.PNG"
+      ],
+      "publishAt": "2026-10-22T06:40:00+08:00",
+      "author": "Tsinho",
+      "viewCount": 0,
+      "publisher": {
+        "name": "Tsinho",
+        "avatarUrl": null
+      },
+      "isPinned": true,
+      "pinnedAt": "2026-10-22T06:40:00+08:00",
+      "pinExpireAt": null,
+      "sortOrder": 0,
+      "createdAt": "2026-10-22T06:40:00+08:00",
+      "updatedAt": "2026-10-22T06:40:00+08:00"
+    },
+    {
+      "id": "20261024-speed-double",
+      "title": "🚀 下载速度翻倍技巧（实测有效）",
+      "summary": "三步操作解锁满速下载：装内核 → 切引擎 → 删内核重启，实测速度直接翻倍",
+      "content": "🚀 下载速度翻倍技巧（实测有效）\n\n很多朋友反馈下载速度上不去，这里分享一个实测能把速度翻一倍的小技巧，全程 1 分钟搞定：\n\n① 打开 设置 → 下载引擎 → 点「下载内核」，等待内核下载完成\n\n② 内核就绪后点「切换到 Gopeed 引擎」\n\n③ 再切回「内置分片下载器」\n\n④ 把 App 从后台彻底关闭（划掉），重新打开\n\n⑤ 现在去下载同一个文件对比速度，直接起飞 ✈️\n\n⚠️ 关键提醒：\n· 第 ③ 步切回内置分片下载器即可，**千万不要点「删除内核」**，点了就失效\n· 磁力 / BT 链接下载依赖内核，内核保留着才能用\n· 提速效果因网盘和源站而异，不是每个链接都翻倍，但实测多数场景都有明显提升\n· 想要更高速度，还可以在「设置 → 下载线程数」里把并发调高\n\n有问题进官方 QQ 群交流～",
+      "images": [
+        "https://gitee.com/Tihox/tsinho-link/raw/master/6dc512c84155a83e7a8ab9041d700061.jpg",
+        "https://gitee.com/Tihox/tsinho-link/raw/master/e79e4f733feb78f20b23056e73d0c0b6.jpg",
+        "https://gitee.com/Tihox/tsinho-link/raw/master/4b7cc3565e756bc32f57c75d7f981d28.jpg",
+        "https://gitee.com/Tihox/tsinho-link/raw/01879964861654111a36ed489d29f5817569edc2/edd8063b5d146deeb6f6e3530c1f9667.jpg",
+        "https://gitee.com/Tihox/tsinho-link/raw/e8e436c85b85fbb8824d60f9afc9a3c3ba70fb87/2cebe2bb7ead6946891618f084229765.jpg",
+        "https://gitee.com/Tihox/tsinho-link/raw/48d9ba780f6bf2bce480af5665bbf91be344a98f/b0d3049178cb1b9a3e52c1015b9998f3.jpg",
+        "https://gitee.com/Tihox/tsinho-link/raw/84e47e3cd1995c1b63c3d4c643a8a51f35191dd4/4979e6578b9e6777d5aae7e232e07396.jpg"
+      ],
+      "coverImage": "https://gitee.com/Tihox/tsinho-link/raw/master/6dc512c84155a83e7a8ab9041d700061.jpg",
+      "publishAt": "2026-10-24T22:25:00+08:00",
+      "author": "Tsinho",
+      "viewCount": 0,
+      "publisher": {
+        "name": "Tsinho",
+        "avatarUrl": null
+      },
+      "isPinned": false,
+      "pinnedAt": null,
+      "pinExpireAt": null,
+      "sortOrder": 1,
+      "createdAt": "2026-10-24T22:25:00+08:00",
+      "updatedAt": "2026-10-24T22:25:00+08:00"
+    }
+  ]
+}

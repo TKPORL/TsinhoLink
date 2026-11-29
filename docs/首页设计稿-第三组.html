@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TsinhoLink 首页 · 第三组（支持类型卡）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1A1815; --ink2: #6E6A63; --ink3: #9C978E;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); padding: 40px 28px 64px; -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(900px 500px at 12% -8%, #E9E4DC 0%, rgba(233,228,220,0) 62%),
+      radial-gradient(800px 460px at 92% 4%, #E4E7F0 0%, rgba(228,231,240,0) 58%),
+      #EFEDE9;
+  }
+  .pagehead { max-width: 940px; margin: 0 auto 34px; }
+  .pagehead .kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #8A857C; }
+  .pagehead h1 { font-size: 27px; letter-spacing: -0.6px; margin-top: 10px; }
+  .pagehead p { margin-top: 9px; color: #6E6A63; font-size: 13.5px; line-height: 1.75; max-width: 620px; }
+
+  .stage { display: flex; gap: 46px; justify-content: center; flex-wrap: wrap; }
+  .col { width: 390px; }
+  .colhead { display: flex; align-items: baseline; gap: 9px; margin-bottom: 14px; padding-left: 3px; }
+  .colhead b { font-size: 15px; letter-spacing: -.2px; }
+  .colhead span { font-size: 12px; color: #857F76; }
+
+  .phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 22px 60px -28px rgba(40,36,30,.55), 0 0 0 1px rgba(40,36,30,.06); }
+  .statusbar { height: 46px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; font-size: 12px; font-weight: 600; letter-spacing: .02em; flex: none; }
+  .body { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+  /* 顶栏 */
+  .hd { display: flex; align-items: flex-start; justify-content: space-between; padding: 4px 24px 20px; }
+  .hd .t1 { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; }
+  .hd .t2 { font-size: 12px; margin-top: 6px; letter-spacing: .01em; }
+  .icbtn { width: 36px; height: 36px; border-radius: 13px; display: grid; place-items: center; position: relative; }
+  .reddot { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #E5484D; }
+
+  /* 输入卡 */
+  .ink { font-size: 13.5px; }
+  .btnpar { height: 50px; border-radius: 15px; display: grid; place-items: center;
+    font-size: 15px; font-weight: 650; letter-spacing: .02em; }
+  .codebar { display: flex; align-items: center; justify-content: space-between; padding-top: 13px; margin-top: 13px; font-size: 12.5px; }
+
+  /* 支持类型卡 */
+  .sc { margin: 22px 20px 0; padding: 18px 18px 20px; }
+  .sc .head { display: flex; align-items: center; gap: 12px; }
+  .sc .badge { width: 34px; height: 34px; flex: none; }
+  .sc .ttl { font-size: 15.5px; font-weight: 700; letter-spacing: -.2px; }
+  .sc .desc { margin-top: 12px; font-size: 12.8px; line-height: 1.95; letter-spacing: .01em; }
+  .sc .desc em { font-style: normal; font-weight: 600; }
+
+  /* 最近 */
+  .recsec { padding: 22px 24px 0; }
+  .secrow { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .st { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+  .more { font-size: 11.5px; }
+  .rec { display: flex; align-items: center; gap: 11px; padding: 11px 0; }
+  .rec .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none;
+    font-size: 10px; font-weight: 800; color: #fff; font-style: italic;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32); }
+  .rec .rn { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec .rd { font-size: 11px; margin-top: 4px; }
+
+  /* 底栏 */
+  .tabbar { margin-top: auto; display: flex; padding: 9px 6px 20px; flex: none; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10.5px; letter-spacing: .02em; }
+
+  /* ============ G 纸感留白 ============ */
+  .g { background: #F8F6F2; color: #1A1815; }
+  .g .statusbar { color: #1A1815; }
+  .g .hd .t2 { color: #857F76; }
+  .g .icbtn { background: #fff; box-shadow: 0 0 0 1px #E8E3DA, 0 1px 2px rgba(40,36,30,.04); }
+  .g .inputcard { margin: 0 20px; background: #fff; border-radius: 22px; padding: 17px;
+    box-shadow: 0 0 0 1px #E8E3DA, 0 2px 6px -2px rgba(40,36,30,.06); }
+  .g .ink { color: #A29C92; }
+  .g .codebar { border-top: 1px solid #F0ECE5; color: #857F76; }
+  .g .btnpar { background: #1A1815; color: #fff; }
+  .g .sc { background: #fff; border-radius: 22px; box-shadow: 0 0 0 1px #E8E3DA, 0 2px 6px -2px rgba(40,36,30,.06); }
+  .g .sc .desc { color: #6E6A63; }
+  .g .sc .desc em { color: #1A1815; }
+  .g .st { color: #1A1815; }
+  .g .more { color: #A29C92; }
+  .g .rec { border-bottom: 1px solid #F0ECE5; }
+  .g .rec:last-child { border-bottom: 0; }
+  .g .rec .rd { color: #A29C92; }
+  .g .tabbar { background: rgba(255,255,255,.86); border-top: 1px solid #EDE8E0; backdrop-filter: blur(12px); }
+  .g .tab { color: #A8A298; }
+  .g .tab.on { color: #1A1815; font-weight: 650; }
+
+  /* ============ H 结构线 ============ */
+  .h { background: #FFFFFF; color: #101114; }
+  .h .statusbar { color: #101114; }
+  .h .hd .t2 { color: #8B8F98; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 11px; }
+  .h .icbtn { background: #F4F5F7; border-radius: 14px; }
+  .h .inputcard { margin: 0 20px; background: #F7F8FA; border-radius: 18px; padding: 16px; border: 1px solid #E8EAEF; }
+  .h .ink { color: #8B8F98; }
+  .h .codebar { border-top: 1.5px dashed #DEE1E7; color: #6F747D; }
+  .h .btnpar { background: #1F3BE0; color: #fff; border-radius: 12px; }
+  .h .sc { margin: 20px 20px 0; padding: 18px 18px 20px; background: #fff; border: 1px solid #E8EAEF; border-radius: 18px; position: relative; }
+  .h .sc::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 20px; width: 3px; background: #1F3BE0; border-radius: 0 3px 3px 0; margin-left: -1px; }
+  .h .sc .desc { color: #5C6169; }
+  .h .sc .desc em { color: #101114; }
+  .h .st { color: #101114; font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .h .more { color: #9BA0A8; }
+  .h .rec { border-bottom: 1px solid #F1F2F5; }
+  .h .rec:last-child { border-bottom: 0; }
+  .h .rec .rd { color: #9BA0A8; font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; }
+  .h .tabbar { border-top: 1px solid #ECEEF2; }
+  .h .tab { color: #A0A5AE; }
+  .h .tab.on { color: #1F3BE0; font-weight: 650; }
+  .h .tab .ln { width: 14px; height: 2px; border-radius: 1px; background: transparent; margin-top: 1px; }
+  .h .tab.on .ln { background: #1F3BE0; }
+
+  .note { max-width: 940px; margin: 30px auto 0; color: #5E5A54; font-size: 13px; line-height: 1.9; }
+  .note b { color: #1A1815; }
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <div class="kicker">TsinhoLink · 首页方向 03</div>
+  <h1>支持类型卡版本</h1>
+  <p>按你的要求去掉了「常用网盘」图标区，改成一张文字说明卡：蓝徽章 + 标题 + 灰字列举支持的网盘与链接形式。两个方向的区别只在气质——G 偏纸质温润、H 偏结构清晰，功能布局完全一致。</p>
+</div>
+
+<div class="stage">
+
+  <!-- ================= G ================= -->
+  <div class="col">
+    <div class="colhead"><b>G · 纸感温润</b><span>米白纸底 / 墨黑按钮 / 无彩色强调</span></div>
+    <div class="phone g">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="hd">
+          <div><div class="t1">TsinhoLink网盘解析</div><div class="t2">粘贴链接，解析即下</div></div>
+          <div style="display:flex;gap:9px">
+            <div class="icbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1815" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="reddot"></span></div>
+            <div class="icbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1815" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="inputcard">
+          <div style="display:flex;align-items:center;gap:10px">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A29C92" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <div class="ink">粘贴分享链接或口令…</div>
+          </div>
+          <div class="codebar"><span>提取码 · 自动识别</span><span style="color:#C0BAB0">可手改</span></div>
+          <div class="btnpar" style="margin-top:14px">开始解析</div>
+        </div>
+
+        <div class="sc">
+          <div class="head">
+            <svg class="badge" viewBox="0 0 40 40" fill="none">
+              <path d="M20 3.5l4.4 3.2 5.4-.6 2.4 4.9 4.6 2.9-1.4 5.2 1.4 5.2-4.6 2.9-2.4 4.9-5.4-.6L20 34.7l-4.4-3.2-5.4.6-2.4-4.9L3.2 24.3l1.4-5.2-1.4-5.2 4.6-2.9 2.4-4.9 5.4.6z" fill="#3D5AF1"/>
+              <path d="M13.6 20.2l4.2 4.2 8.6-8.8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="ttl">支持类型</div>
+          </div>
+          <div class="desc">
+            <em>夸克、UC、迅雷、百度、139、123、115、光鸭、蓝奏云、蓝奏云优享版</em>的分享链接；
+            也支持<em>抖音、小红书、快手、微博、AcFun、哔哩哔哩、Pixiv</em>的视频与图集。
+            粘贴带提取码的文本会自动识别，可手动修改。
+          </div>
+        </div>
+
+        <div class="recsec">
+          <div class="secrow"><div class="st">最近解析</div><div class="more">清空</div></div>
+          <div class="rec">
+            <div class="ic" style="background:linear-gradient(145deg,#4356E0,#7B5CF0)">夸</div>
+            <div style="flex:1;min-width:0"><div class="rn">摄影素材合集 2026.zip</div><div class="rd">2 分钟前 · 12 个文件</div></div>
+          </div>
+          <div class="rec">
+            <div class="ic" style="background:linear-gradient(145deg,#FB7299,#E85C86)">B</div>
+            <div style="flex:1;min-width:0"><div class="rn">【4K】城市夜景延时素材.mp4</div><div class="rd">今天 09:12</div></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载</div>
+          <div class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= H ================= -->
+  <div class="col">
+    <div class="colhead"><b>H · 结构清晰</b><span>纯白 / 靛蓝强调 / 左侧色条 + 等宽标签</span></div>
+    <div class="phone h">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="hd">
+          <div><div class="t1">TsinhoLink网盘解析</div><div class="t2">10 网盘 / 7 平台</div></div>
+          <div style="display:flex;gap:9px">
+            <div class="icbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#101114" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="reddot"></span></div>
+            <div class="icbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#101114" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="inputcard">
+          <div style="display:flex;align-items:center;gap:10px">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8B8F98" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <div class="ink">粘贴分享链接或口令…</div>
+          </div>
+          <div class="codebar"><span>提取码 · 自动识别</span><span style="color:#B4B8C0">可手改</span></div>
+          <div class="btnpar" style="margin-top:14px">开始解析</div>
+        </div>
+
+        <div class="sc">
+          <div class="head">
+            <svg class="badge" viewBox="0 0 40 40" fill="none">
+              <path d="M20 3.5l4.4 3.2 5.4-.6 2.4 4.9 4.6 2.9-1.4 5.2 1.4 5.2-4.6 2.9-2.4 4.9-5.4-.6L20 34.7l-4.4-3.2-5.4.6-2.4-4.9L3.2 24.3l1.4-5.2-1.4-5.2 4.6-2.9 2.4-4.9 5.4.6z" fill="#1F3BE0"/>
+              <path d="M13.6 20.2l4.2 4.2 8.6-8.8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="ttl">支持类型</div>
+          </div>
+          <div class="desc">
+            <em>夸克、UC、迅雷、百度、139、123、115、光鸭、蓝奏云、蓝奏云优享版</em>的分享链接；
+            也支持<em>抖音、小红书、快手、微博、AcFun、哔哩哔哩、Pixiv</em>的视频与图集。
+            粘贴带提取码的文本会自动识别，可手动修改。
+          </div>
+        </div>
+
+        <div class="recsec">
+          <div class="secrow"><div class="st">RECENT</div><div class="more">清空</div></div>
+          <div class="rec">
+            <div class="ic" style="background:linear-gradient(145deg,#4356E0,#7B5CF0)">夸</div>
+            <div style="flex:1;min-width:0"><div class="rn">摄影素材合集 2026.zip</div><div class="rd">2min · 12 files</div></div>
+          </div>
+          <div class="rec">
+            <div class="ic" style="background:linear-gradient(145deg,#FB7299,#E85C86)">B</div>
+            <div style="flex:1;min-width:0"><div class="rn">【4K】城市夜景延时素材.mp4</div><div class="rd">09:12</div></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>解析<span class="ln"></span></div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号<span class="ln"></span></div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>下载<span class="ln"></span></div>
+          <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4L19 13z"/></svg>设置<span class="ln"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>两个方向共同的改动：</b>网盘图标网格取消，改用「支持类型」文字卡（徽章 + 标题 + 灰字），最近解析保留小号彩色图标；按钮、卡片、导航都做了细节收紧。<br>
+  <b>选法：</b>回「G」或「H」；要调颜色/圆角/字号请直接说「G 但按钮用蓝色」这类。<b>提醒：</b>这两版的配色都比前两组克制，若你要更活泼我可以再加一版彩色版。
+</div>
+
+</body>
+</html>
