@@ -2096,6 +2096,14 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.55 播放器控制条（2026-12-02）
+
+- `MediaPlayerPane`：`useController = allowFullscreen`。
+  **内联（结果页）关掉 media3 原生控制条**，叠自绘 `InlinePlayerControls`（播放/暂停 + 当前时间 +
+  细 Slider + 总时长 + 下缘黑色渐变遮罩）。原生控制条是贴边白线、无内边距，在圆角封面里会出框。
+- 拖动时用 `scrubbingMs` 冻结 300ms 的 position 轮询，否则手指按着条会被回拉。
+- 全屏预览仍用原生控制条（全屏按钮/手势都靠它），不要一起换。
+
 ### 3.54 返回键导航（2026-12-02）
 
 - `MainScreen` 统一接管系统返回：`overlayRoute != null` → `closeOverlay()`（8 个 show* 置 false）；
