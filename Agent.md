@@ -2096,6 +2096,14 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.56 对外门面（GitHub / Gitee）
+
+- 代码仓库：`https://github.com/TKPORL/TsinhoLink`（public，云端构建）；下载页：`https://gitee.com/Tihox/tsinho-link`
+- 仓库 About 已填：description（中文，含平台清单与三大能力）、homepage（Gitee）、
+  topics 12 个。★改 topics 必须走 `PUT /repos/{owner}/{repo}/topics`，在 `PATCH /repos` 里带会被忽略。
+- `README.md`：一句话定位 + 下载按钮 + 版本号 + 平台表（百度标注已停止）+ 构建方式 + 技术栈 +
+  免责声明 + AGPL-3.0 + 上游署名。**改功能后记得同步这张平台表与版本号。**
+
 ### 3.55 播放器控制条（2026-12-02）
 
 - `MediaPlayerPane`：`useController = allowFullscreen`。
