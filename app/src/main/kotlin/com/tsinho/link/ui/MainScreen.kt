@@ -1154,7 +1154,6 @@ fun MainScreen(
                         // 任何 overlay 页面（解析结果、收藏、公告、账号详情…）都不显示，避免把内容往下压
                         actions = {
                             if (overlayRoute == null) {
-                            actions = {
                                 // 公告入口：所有 Tab 都显示（收藏只在解析页出现，公告是全局入口），
                                 // 位置在收藏图标左侧 —— 与收藏图标共用"图标当源、长成整页"的容器变换手法。
                                 //
@@ -1181,38 +1180,7 @@ fun MainScreen(
                                                 "公告（$unreadAnnouncementCount 条未读）"
                                             } else {
                                                 "公告"
-                                            },
-                                            modifier = Modifier.sharedBounds(
-                                                rememberSharedContentState(OVERLAY_KEY_ANNOUNCEMENTS),
-                                                animatedVisibilityScope = sourceScope
-                                            )
-                                        )
-                                    }
-                                    // 未读红点角标：只有主界面显示（公告页自己开着的时候不显示）
-                                    if (unreadAnnouncementCount > 0 && overlayRoute == null) {
-                                        AnnouncementUnreadBadge(
-                                            count = unreadAnnouncementCount,
-                                            modifier = Modifier
-                                                .align(Alignment.TopEnd)
-                                                .offset(x = (-6).dp, y = 2.dp)
-                                        )
-                                    }
-                                }
-                                // 解析页标题右上角：收藏网盘链接入口
-                                if (currentTab == MainTab.Resolve) {
-                                    IconButton(
-                                        onClick = { showBookmarks = true },
-                                        // ★ 收藏页就是从这个图标进来的：图标本身当"源"，用同一个 key 做容器变换，
-                                        //   打开时图标长成整页、关闭时收回图标（与设置页那三行的做法完全一致）
-                                        modifier = Modifier.sharedBounds(
-                                            rememberSharedContentState(OVERLAY_KEY_BOOKMARKS),
-                                            animatedVisibilityScope = sourceScope
-                                        )
-                                    ) {
-                                        Icon(Icons.Outlined.Bookmarks, contentDescription = "收藏网盘链接")
-                                    }
-                                }
-                            }
+                                            }
                         },
                         scrollBehavior = scrollBehavior,
                         // 顶栏与页面同色：滚动时不换底色，视觉上标题「长在页面里」
