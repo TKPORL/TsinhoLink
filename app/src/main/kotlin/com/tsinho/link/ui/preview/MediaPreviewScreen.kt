@@ -493,8 +493,11 @@ private fun buildPlayer(context: Context, media: PreviewMedia): ExoPlayer {
 private fun previewLoadControl(): DefaultLoadControl =
     DefaultLoadControl.Builder()
         .setBufferDurationsMs(
-            /* minBufferMs = */ 1_200,
-            /* maxBufferMs = */ 15_000,
+            // ★ min 必须 >= max(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs)，
+            //   否则 ExoPlayer 构造时直接抛 IllegalArgumentException（实测崩在第 3 次解析）。
+            //   起播门槛靠 bufferForPlaybackMs（1.2s）压，不靠 min 压。
+            /* minBufferMs = */ 3_000,
+            /* maxBufferMs = */ 20_000,
             /* bufferForPlaybackMs = */ 1_200,
             /* bufferForPlaybackAfterRebufferMs = */ 3_000,
         )

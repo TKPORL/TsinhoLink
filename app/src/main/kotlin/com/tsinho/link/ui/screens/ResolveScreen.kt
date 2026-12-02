@@ -68,6 +68,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.mutableFloatStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -361,7 +364,11 @@ fun ResolveScreen(
         //   remember/LaunchedEffect 的调用顺序（Compose 不允许）。
         val hasPublicResult = publicParseViewModel?.fileList != null
         // 详情页（官方解析结果 / 公益通道结果）自带返回栏与标题，此时宿主顶栏应隐藏
-        val inDetail = hasPublicResult || state is ResolveUiState.Detail
+        // ★ 视频结果页（抖音/快手/小红书…）也自带返回栏，必须一起隐藏全局顶栏，
+        //   否则顶栏那两个图标会压着结果页标题（用户反复报的问题就出在这：只判了 Detail）
+        val inDetail = hasPublicResult ||
+            state is ResolveUiState.Detail ||
+            state is ResolveUiState.Video
         LaunchedEffect(inDetail) { onDetailChanged(inDetail) }
         AnimatedContent(
             targetState = hasPublicResult,
@@ -1371,16 +1378,42 @@ private fun platformShortLabel(platform: String): String? = when (platform) {
 /** 全屏加载中（进入文件夹/解析中展示，避免闪回输入页） */
 @Composable
 private fun LoadingContent() {
+    // 解析耗时无法精确得知（抖音要跑 acrawler 挑战 + 挂载页面，5~15 秒都正常），
+    // 所以用「渐近进度」：起步快、越接近 90% 越慢，最后停在 92% 等结果。
+    // 目的是让用户看到「在动」，而不是盯着一个不动的圈怀疑卡死。
+    var progress by remember { mutableFloatStateOf(0.06f) }
+    LaunchedEffect(Unit) {
+        while (progress < 0.92f) {
+            delay(180)
+            // 剩余空间越小，增量越小（0.06 * 剩余），避免 10 秒就走满 99%
+            progress += (0.92f - progress) * 0.055f
+        }
+    }
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 40.dp)
+        ) {
             YunXLoading(modifier = Modifier.size(28.dp))
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = "加载中…",
+                text = "正在解析… ${(progress * 100).toInt()}%",
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth(),
+                strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "抖音等平台需要先跑完页面校验，通常 5~15 秒",
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

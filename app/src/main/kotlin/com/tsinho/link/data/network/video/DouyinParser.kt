@@ -126,6 +126,8 @@ object DouyinParser : VideoParser {
                 val image = images.optJSONObject(i) ?: continue
                 val url = firstUrl(image) ?: continue
                 if (cover.isBlank()) cover = url
+                // 同一张图多尺寸变体只留一张
+                if (medias.any { imageDedupKey(it.url) == imageDedupKey(url) }) continue
                 medias += VideoMedia(
                     url = url,
                     kind = VideoMediaKind.IMAGE,
@@ -248,6 +250,9 @@ object DouyinParser : VideoParser {
         // 图文的作品图优先用详情里的（结构干净），详情没有（图文页不走那个 XHR）再用 DOM 里挑出来的
         val images = obj.optJSONArray("images")?.toStringList().orEmpty()
             .ifEmpty { obj.optJSONArray("domImages")?.toStringList().orEmpty() }
+            // 去重：抖音同一张图会给出多个尺寸变体（`...~tplv-dy-aweme-images:q75.webp` 之类），
+            // 只按整串比会当成两张不同的图，列表里就出现"一模一样的两张"
+            .distinctBy { imageDedupKey(it) }
         val video = obj.optString("video").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
         if (images.isEmpty() && video.isBlank()) {
             DiagnosticLog.warn(DiagnosticLog.NETWORK, "douyin_webview_no_media", "页面没有给出可用的图/视频直链")
@@ -298,6 +303,14 @@ object DouyinParser : VideoParser {
             medias = medias
         )
     }
+
+    /**
+     * 图片去重键：抖音图片地址形如
+     * `https://p3-sign.douyinpic.com/tos-cn-i-xxxx/abc123~tplv-dy-aweme-images:q75.webp?x-expires=...`，
+     * 同一张图换尺寸只变 `~` 之后的部分，所以取 `~` 与 `?` 之前作为身份。
+     */
+    private fun imageDedupKey(url: String): String =
+        url.substringBefore('~').substringBefore('?').trim()
 
     /** 从直链里猜图片扩展名（抖音图集是 `~tplv-dy-aweme-images:q75.webp` 这类，不能一律当 jpg） */
     private fun imageExtension(url: String): String = when {
@@ -371,10 +384,22 @@ object DouyinParser : VideoParser {
 """ else """
 (function () {
   var imgs = document.querySelectorAll('img');
+  var seen = {}, n = 0;
   for (var i = 0; i < imgs.length; i++) {
-    if (isWorkImage(imgs[i].src || '')) return 'true';
+    var s = imgs[i].src || '';
+    if (!isWorkImage(s)) continue;
+    var key = s.split('~')[0].split('?')[0];
+    if (!seen[key]) { seen[key] = 1; n++; }
   }
-  return 'false';
+  // 边等边往下滚：抖音图文是懒加载，不滚只能拿到首屏那一两张
+  var y = (window.__yunxNoteScroll || 0);
+  window.__yunxNoteScroll = y + 600;
+  try { window.scrollTo(0, window.__yunxNoteScroll); } catch (e) {}
+  if (n === 0) { window.__yunxNoteCount = 0; return 'false'; }
+  var prev = (typeof window.__yunxNoteCount === 'number') ? window.__yunxNoteCount : -1;
+  window.__yunxNoteCount = n;
+  // 连续两次轮询数量不变，说明懒加载已经刷完，可以取数
+  return (n === prev) ? 'true' : 'false';
   function isWorkImage(s) {
     if (!s || s.indexOf('douyinpic.com') < 0) return false;
     if (s.indexOf('WEBPC_RELATED') >= 0) return false;
