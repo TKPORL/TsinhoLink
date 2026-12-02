@@ -30,6 +30,7 @@ import com.tsinho.link.data.download.DownloadPlatform
 import com.tsinho.link.data.network.UCApi
 import com.tsinho.link.data.network.UCConstants
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.data.network.model.ShareExpire
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
@@ -448,6 +449,40 @@ class UCCoudViewModel(
     }
 
     /** 下载弹窗确认：用已生成的直链入队 */
+    /** 在线预览：UC 直链必须带 Referer + Origin（否则被限速），请求头与下载一致 */
+    fun previewFile() {
+        val file = actionFile ?: return
+        viewModelScope.launch {
+            isOperating = true
+            try {
+                val cookie = cookieProvider()
+                if (cookie.isNullOrBlank()) {
+                    cloudMessage = "请先登录 UC 网盘"
+                    return@launch
+                }
+                val link = ucDownloadLink(file.fid, cookie, file)
+                    ?: throw IllegalStateException("获取预览地址失败")
+                CloudPreview.open(
+                    file = file,
+                    url = link.downloadUrl,
+                    headers = mapOf(
+                        "Cookie" to cookie,
+                        "User-Agent" to UCConstants.USER_AGENT,
+                        "Referer" to UCConstants.DOWNLOAD_REFERER,
+                        "Origin" to UCConstants.WEB_ORIGIN
+                    ),
+                    isHls = link.isHls
+                )
+                actionFile = null
+            } catch (e: Exception) {
+                cloudMessage = e.message ?: "预览失败"
+            } finally {
+                isOperating = false
+            }
+        }
+    }
+
+
     fun startDownload() {
         val pd = pendingDownload ?: return
         downloadLink = null

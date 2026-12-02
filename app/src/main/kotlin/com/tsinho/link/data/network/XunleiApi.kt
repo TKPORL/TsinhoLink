@@ -19,6 +19,7 @@
 package com.tsinho.link.data.network
 
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.data.network.model.FileThumbnail
 import com.tsinho.link.data.network.model.QuotaInfo
 import com.tsinho.link.data.network.model.ShareExpire
 import com.tsinho.link.data.network.model.ShareFile
@@ -804,7 +805,13 @@ class XunleiApi(
                     isdir = item.optString("kind") == "drive#folder",
                     pdirFid = item.optString("parent_id"),
                     fidToken = "",
-                    modifyTime = item.optString("modified_time")
+                    modifyTime = item.optString("modified_time"),
+                    // 列表行缩略图：请求里已带 thumbnail_size=SIZE_SMALL，响应才有 thumbnail_link；
+                    // 图床不校验 Cookie，但按迅雷 APP 的 UA 放行（缺了会 403）
+                    thumbnail = FileThumbnail.of(
+                        item.optString("thumbnail_link"),
+                        mapOf("User-Agent" to XunleiConstants.APP_UA)
+                    )
                 )
             )
         }

@@ -54,14 +54,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          git fetch origin master --quiet
-          HEAD_SHA=$(git rev-parse origin/master)
+          git fetch origin main --quiet
+          HEAD_SHA=$(git rev-parse origin/main)
           echo "当前 master HEAD: $HEAD_SHA"
 
           # 最近一次本 workflow 成功 run 的 headSha（gh CLI 已预安装并带 GITHUB_TOKEN）
           LAST_SUCCESS=$(gh run list \
             --workflow "${{ github.workflow }}" \
-            --branch master \
+            --branch main \
             --status success \
             --limit 1 \
             --json headSha \
@@ -69,7 +69,7 @@ jobs:
           echo "上次成功构建 SHA: ${LAST_SUCCESS:-（无）}"
 
           if [ -n "$LAST_SUCCESS" ] && [ "$LAST_SUCCESS" = "$HEAD_SHA" ]; then
-            echo "::notice::master 自上次成功构建后无新提交，跳过本次 nightly"
+            echo "::notice::main 自上次成功构建后无新提交，跳过本次 nightly"
             echo "SKIP_BUILD=1" >> "$GITHUB_ENV"
           fi
 
@@ -134,7 +134,7 @@ jobs:
       - name: Resolve artifact name (date-shortSHA)
         if: env.SKIP_BUILD != '1'
         run: |
-          echo "ARTIFACT_NAME=YunX-nightly-$(date +%Y%m%d)-${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=TsinhoLink-$(date +%Y%m%d)-${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
 
       - name: Upload APK as artifact
         if: env.SKIP_BUILD != '1'

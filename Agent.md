@@ -2074,7 +2074,46 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
   依据：站点用**共用 SVIP 账号**发链，直链有时效、并发额度满时会给死链。
 - `DOWNLOAD_UA` 统一在 `PublicParseApi`（探测与下载必须同一个 UA，否则探测结果没意义）。
 
+### 3.52 动效体系（2026-11-29 起，改交互动效前必读）
+
+**单一来源**：`ui/theme/Motion.kt`。里面已有 `spatialDefault/Fast`、`effectsDefault/Fast`
+（M3 Expressive 弹簧，普通 lambda 里也能调，不用 hoist），本轮新增：
+
+- `Modifier.pressScale(interactionSource, pressedScale = 0.96f)`：**按压回弹**。
+  按下 90ms tween 收缩到 96%（规格要求 3%–5%，不缩到 0），松手 `spring(0.42, StiffnessMediumLow)`
+  略过头再归位（收尾 200–400ms 内）。用法：把**同一个** `MutableInteractionSource` 既传给组件
+  又传给 `pressScale`，否则拿不到按下状态。
+- ★**列表项不要挂 pressScale**：动效规格明确「不要在滚动列表中误触发」，列表只做增删动画
+  （`Modifier.animateItem()`）。
+
+**批次进度**（按 tsinho-motion-library 规格）：
+- 批 A ✅ 按压回弹（已接 `TshinPrimaryButton`）+ 解析页列表 `animateItem()`
+- 批 B ⏳ 页面转场统一（Tab 切换 / overlay 滑入淡出）
+- 批 C ⏳ 加载态（骨架屏 / 下载进度插值）
+- 批 D ⏳ 节奏统一（各页时长与缓动对齐 Motion.kt）
+- 未做：图片 crossfade（coil3 扩展名未验证，避免盲改）
+
 ### 3.51 上游更新对照（2026-11-29，跟进上游前必读）
+
+**实施进度**（2026-11-29）：
+- 批 1-A 预览体验 ✅：`MediaPreviewScreen` 加 HLS 显式建源（m3u8 原先后缀推断不可靠）+ `previewLoadControl`
+  起播 1.2 秒；`VideoResultSection` 图集页码 `remember`→`rememberSaveable`（全屏看图返回丢页码）
+- 批 1-B 列表缩略图 ✅：`ShareModels` 新增 `FileThumbnail` + `ShareFile.thumbnail`；
+  `ShareDetailScreen.ShareFileRow` 有图就画（`SubcomposeAsyncImage` + `httpHeaders`），失败回退文件图标；
+  已接 **迅雷 `thumbnail_link`**、**139 `thumbnailUrls[]`（style=Large 优先）**、**123 `Thumbnail` 或
+  `DownloadUrl`+`trade_key=123pan-thumbnail`**。★百度解析已下线，百度那份缩略图仅作以后恢复时备用
+- 批 1-C 云盘页在线预览 ✅（8 平台）：新增 `ui/preview/CloudPreview.kt`；`CloudFileSheets.FileActionSheet`
+  加可选 `onPreview`，`ActionMenu` 在「下载」后插「在线预览」（`CloudPreview.canPreview` 为真才显示）；
+  已接 **139 / 123 / 迅雷 / 115 / 光鸭 / 蓝奏 / 爱蓝奏 / UC / 夸克**，各 VM 的 `previewFile()` 取链用
+  **与下载完全相同的请求头**（少 Referer/Cookie/UA 就 403 白屏；UC 还需 Origin，夸克要过 `QuarkCdn.fastest`）。
+  ★夸克的文件操作走通用 `CloudDriveScreen`（本身即绑定 `QuarkCloudViewModel`），补入口只改该页一处
+- **剪贴板识别修复（2026-11-29）**：`ResolveScreen` 的冷启动检测由「组合完成立即执行」改为
+  **延时链 700/1500/2600ms**（splash 未消失时读剪贴板为 null，且弹窗会盖在启动图上）；
+  条件由 `state is Idle` 放宽为 `state !is Loading`（原写死 Idle 导致停在结果页再进 App 永不提示）
+- **解析结果页顶栏**：`ShareDetailScreen` 右上角「收藏 / 搜索」两个图标已移除（图标挤压导致整条顶栏变高、
+  列表下移）；弹窗与搜索逻辑保留未删
+- 不做：上游同批的「仅下载音频」（需 AudioExtractor + DownloadManager 改造）、个人盘上传
+- 回滚：`.tools/backup_20261129/`（A/B 两批共 8 个文件改前原件）
 
 - 本文档（`docs/上游更新对照-2026-11.md`）记录：本地 HEAD = 上游 `7c1e7d0`（2026-10-19，#196），
   落后 YunX **11 条实质提交**；YunGet 已分家成多模块（app/core/shared-ui/desktopApp/community/website/扩展），

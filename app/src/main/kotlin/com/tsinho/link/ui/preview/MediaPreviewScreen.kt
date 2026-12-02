@@ -80,7 +80,9 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.ui.PlayerView
@@ -415,7 +417,7 @@ internal fun MediaPlayerPane(
         }
     }
 
-    LaunchedEffect(player, media.url, media.audioUrl) {
+    LaunchedEffect(player, media.url, media.audioUrl, media.isHls) {
         if (media.audioUrl.isNotBlank()) {
             // ★ 音视频分轨（哔哩哔哩 DASH 高清）：两路各自带请求头，流式合并播放
             //   MergingMediaSource 按同一 timeline 播放视频轨 + 音轨，声音随画面同步
@@ -426,6 +428,13 @@ internal fun MediaPlayerPane(
                 httpDataSourceFactory(media.audioHeaders.ifEmpty { media.headers })
             ).createMediaSource(MediaItem.fromUri(media.audioUrl))
             player.setMediaSource(MergingMediaSource(videoSource, audioSource))
+        } else if (media.isHls || media.url.contains(".m3u8", ignoreCase = true)) {
+            // ★ m3u8 必须显式建源：上面的 factory 是按 DataSource.Factory 构造的，那条路径拿不到 HLS 工厂，
+            //   而 UC 转码流之类的地址不一定带 .m3u8 后缀，靠后缀推断也不可靠（上游 1.3.1 修的就是这个）
+            player.setMediaSource(
+                HlsMediaSource.Factory(httpDataSourceFactory(media.headers))
+                    .createMediaSource(MediaItem.fromUri(media.url))
+            )
         } else {
             player.setMediaItem(MediaItem.fromUri(media.url))
         }
@@ -464,8 +473,34 @@ internal fun MediaPlayerPane(
 private fun buildPlayer(context: Context, media: PreviewMedia): ExoPlayer {
     return ExoPlayer.Builder(context)
         .setMediaSourceFactory(DefaultMediaSourceFactory(httpDataSourceFactory(media.headers)))
+        // 预览是「点开看一眼」，不该按默认值攒满 2.5 秒才出画面
+        .setLoadControl(previewLoadControl())
         .build()
 }
+
+/**
+ * 预览用的缓冲参数：比 ExoPlayer 默认「攒 2.5 秒才起播」更快出画面。
+ *
+ * 默认值是给「长时间不间断播放」调的，对预览太保守：网盘直链首字节本来就要等取链 + CDN 握手，
+ * 再攒 2.5 秒素材，用户就会觉得「点半天没反应」。这里：
+ * - 起播只要 1.2 秒素材，卡顿后重新起播 3 秒（比首次保守，避免抖动时反复卡）；
+ * - 最低缓冲保留 15 秒（不压到 1~2 秒）：网盘 CDN 常有限速，缓冲太低会「播两秒卡一下」；
+ * - 按时间而非字节判断够不够播，避免高码率片源起播被字节门槛拖住。
+ *
+ * ★ 分享解析页视频与各网盘预览共用这一个 buildPlayer，改它等于两处一起变快。
+ */
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun previewLoadControl(): DefaultLoadControl =
+    DefaultLoadControl.Builder()
+        .setBufferDurationsMs(
+            /* minBufferMs = */ 1_200,
+            /* maxBufferMs = */ 15_000,
+            /* bufferForPlaybackMs = */ 1_200,
+            /* bufferForPlaybackAfterRebufferMs = */ 3_000,
+        )
+        .setPrioritizeTimeOverSizeThresholds(true)
+        .build()
+
 
 /**
  * 把请求头与 UA 拆成 `DefaultHttpDataSource.Factory`（预览合并播放的两路各建一个）。

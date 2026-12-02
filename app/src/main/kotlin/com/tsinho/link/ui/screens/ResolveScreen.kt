@@ -259,7 +259,9 @@ fun ResolveScreen(
     val maybeSuggestClipboard: () -> Unit = {
         val text = readClipboardSafely(context)
         if (text != null &&
-            state is ResolveUiState.Idle &&
+            // ★ 原来限定 Idle：用户在解析结果页按下 Home 再回来时永远不弹（用户报的"只弹一次"）。
+            //   改为「不在加载中」即可 —— 结果页也允许提示，点解析会直接换到新链接的结果。
+            state !is ResolveUiState.Loading &&
             text.isNotBlank() &&
             text != link &&
             text != ignoredClipboard &&
@@ -299,11 +301,19 @@ fun ResolveScreen(
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
-            // 冷启动兜底：组合完成立即检测一次（避免 ON_RESUME 早于 observer 注册导致漏检）
-            maybeSuggestClipboard()
+            // 冷启动兜底：**不要立即检测** ——
+            // ① 系统启动图（SplashScreen）还没消失时读剪贴板常拿到 null（Android 12+ 未获得焦点不放开）；
+            // ② 即使读到了，弹窗也会盖在启动图上（用户截图就是这样）。
+            // 改为延时链：splash 消失后再查 3 次，兼顾"读得太早"和"写入延迟"。
+            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            val retries = longArrayOf(700L, 1500L, 2600L)
+            retries.forEach { delay ->
+                handler.postDelayed({ maybeSuggestClipboard() }, delay)
+            }
             onDispose {
                 clipboard.removePrimaryClipChangedListener(clipListener)
                 lifecycleOwner.lifecycle.removeObserver(observer)
+                handler.removeCallbacksAndMessages(null)
             }
         }
     }

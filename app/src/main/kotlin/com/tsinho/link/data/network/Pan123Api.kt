@@ -22,6 +22,7 @@ import android.util.Base64
 import com.tsinho.link.data.network.model.DownloadLink
 import com.tsinho.link.data.network.model.QuotaInfo
 import com.tsinho.link.data.network.model.ShareExpire
+import com.tsinho.link.data.network.model.FileThumbnail
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
 import kotlinx.coroutines.Dispatchers
@@ -617,7 +618,15 @@ class Pan123Api(
                         pdirFid = item.optString("ParentFileId"),
                         // 123 下载/转存需要 S3KeyFlag + Etag + StorageNode，编码进 fidToken："S3KeyFlag|Etag|StorageNode"
                         fidToken = "${item.optString("S3KeyFlag")}|${item.optString("Etag")}|${item.optString("StorageNode")}",
-                        modifyTime = item.optString("UpdateAt")
+                        modifyTime = item.optString("UpdateAt"),
+                        // 列表项自带 https 的 Thumbnail 优先；否则给原图直链补 w/h + 单个 trade_key，
+                        // CDN 才回缩略图（见 pan123ThumbnailUrl 的实测说明）
+                        thumbnail = FileThumbnail.of(
+                            pan123ThumbnailUrl(
+                                downloadUrl = item.optString("DownloadUrl"),
+                                platformThumbnail = item.optString("Thumbnail")
+                            )
+                        )
                     )
                 )
             }
@@ -638,6 +647,34 @@ class Pan123Api(
      *  - 形态 1：整段 base64（alist 风格）→ 直接解码
      *  - 形态 2：download-v2?params=<base64 URL-safe> → 解码 params
      */
+    /**
+     * 列表缩略图地址：平台自带 `Thumbnail` 只在确实是 https 时采信（JSON null 会变成字符串 "null"）；
+     * 否则在 `DownloadUrl` 上追加 `w/h` + **单个** `trade_key=123pan-thumbnail`，服务端才返回压缩图。
+     */
+    internal fun pan123ThumbnailUrl(downloadUrl: String, platformThumbnail: String = ""): String {
+        val provided = platformThumbnail.trim()
+        if (provided.startsWith("https://", ignoreCase = true)) return provided
+        val trimmed = downloadUrl.trim()
+        if (!trimmed.startsWith("https://", ignoreCase = true)) return ""
+        // 片段只在末尾，先摘掉，参数要拼在 # 之前
+        val fragmentIndex = trimmed.indexOf('#')
+        val body = if (fragmentIndex >= 0) trimmed.substring(0, fragmentIndex) else trimmed
+        val fragment = if (fragmentIndex >= 0) trimmed.substring(fragmentIndex) else ""
+        val queryIndex = body.indexOf('?')
+        val path = if (queryIndex >= 0) body.substring(0, queryIndex) else body
+        val query = if (queryIndex >= 0) body.substring(queryIndex + 1) else ""
+        val params = query.split('&')
+            .filter { it.isNotBlank() }
+            .filterNot {
+                it.startsWith("w=") || it.startsWith("h=") || it.startsWith("trade_key=")
+            }
+            .toMutableList()
+        params += "w=$PAN123_THUMB_SIZE"
+        params += "h=$PAN123_THUMB_SIZE"
+        params += "trade_key=123pan-thumbnail"
+        return "$path?${params.joinToString("&")}$fragment"
+    }
+
     private fun decodeDownloadUrl(downloadUrl: String): String? {
         val trimmed = downloadUrl.trim()
         // 形态 1：整段 base64（不含协议头的串）
@@ -757,3 +794,6 @@ class Pan123Api(
         }
     }
 }
+
+/** 123 缩略图边长（列表行 40dp，高密度屏够用，别贪大以免浪费流量） */
+private const val PAN123_THUMB_SIZE = 120

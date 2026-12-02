@@ -30,6 +30,7 @@ import com.tsinho.link.data.download.DownloadPlatform
 import com.tsinho.link.data.network.Pan115Api
 import com.tsinho.link.data.network.Pan115Constants
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.data.network.model.ShareExpire
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
@@ -361,6 +362,30 @@ class Pan115CloudViewModel(
                 downloadLink = link
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "下载失败"
+            } finally {
+                isOperating = false
+            }
+        }
+    }
+
+    /** 在线预览：取直链交给全局预览页（请求头与下载共用，缺一项就 403） */
+    fun previewFile() {
+        val file = actionFile ?: return
+        viewModelScope.launch {
+            isOperating = true
+            try {
+                val ck = cookie()
+                val link = api.getDownloadLink(file, ck)
+                    ?: throw IllegalStateException("获取预览地址失败")
+                CloudPreview.open(
+                    file = file,
+                    url = link.downloadUrl,
+                    headers = downloadHeaders(ck, link),
+                    isHls = link.isHls
+                )
+                actionFile = null
+            } catch (e: Exception) {
+                cloudMessage = e.message ?: "预览失败"
             } finally {
                 isOperating = false
             }

@@ -30,6 +30,7 @@ import com.tsinho.link.data.download.DownloadPlatform
 import com.tsinho.link.data.network.ILanzouApi
 import com.tsinho.link.data.network.ILanzouConstants
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.repository.ILanzouAccountRepository
 import kotlinx.coroutines.flow.Flow
@@ -337,6 +338,30 @@ class ILanzouCloudViewModel(
             }
         }
     }
+
+    /** 在线预览：取直链交给全局预览页（请求头与下载共用） */
+    fun previewFile() {
+        val file = actionFile ?: return
+        viewModelScope.launch {
+            isOperating = true
+            try {
+                val link = fetchLink(credential(), file)
+                    ?: throw IllegalStateException("获取预览地址失败")
+                CloudPreview.open(
+                    file = file,
+                    url = link.downloadUrl,
+                    headers = downloadHeaders(),
+                    isHls = link.isHls
+                )
+                actionFile = null
+            } catch (e: Exception) {
+                cloudMessage = e.message ?: "预览失败"
+            } finally {
+                isOperating = false
+            }
+        }
+    }
+
 
     fun startDownload() {
         val pd = pendingDownload ?: return

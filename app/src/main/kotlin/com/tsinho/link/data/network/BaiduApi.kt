@@ -19,6 +19,7 @@
 package com.tsinho.link.data.network
 
 import com.tsinho.link.data.network.model.QuotaInfo
+import com.tsinho.link.data.network.model.FileThumbnail
 import com.tsinho.link.data.network.model.ShareFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -281,7 +282,10 @@ suspend fun listShare(surl: String, sekey: String, dir: String, cookie: String, 
                             isdir = isdir,
                             pdirFid = path,
                             fidToken = "",
-                            modifyTime = item.optString("server_mtime")
+                            modifyTime = item.optString("server_mtime"),
+                            // 缩略图落在 thumbnail.baidupcs.com（签名地址，不需要 Cookie），
+                            // 但图床按「网盘 UA + Referer」防盗链，缺了就 403
+                            thumbnail = thumbnailOf(item, baiduThumbnailHeaders())
                         )
                     )
                 }
@@ -516,7 +520,10 @@ suspend fun listShare(surl: String, sekey: String, dir: String, cookie: String, 
                                 isdir = item.optInt("isdir") == 1,
                                 pdirFid = dir,
                                 fidToken = item.optString("path"),
-                                modifyTime = item.optString("server_mtime")
+                                modifyTime = item.optString("server_mtime"),
+                            // 缩略图落在 thumbnail.baidupcs.com（签名地址，不需要 Cookie），
+                            // 但图床按「网盘 UA + Referer」防盗链，缺了就 403
+                            thumbnail = thumbnailOf(item, baiduThumbnailHeaders())
                             )
                         )
                     }
@@ -531,6 +538,23 @@ suspend fun listShare(surl: String, sekey: String, dir: String, cookie: String, 
         }
         all
     }
+
+    /**
+     * 百度列表项的缩略图：thumbs.url3 > url2 > url1（按清晰度降序）。
+     * 列表接口在返回条目时就带上了 thumbs，无需额外请求。
+     */
+    private fun thumbnailOf(item: org.json.JSONObject, headers: Map<String, String>): FileThumbnail? {
+        val thumbs = item.optJSONObject("thumbs") ?: return null
+        return FileThumbnail.of(thumbs.optString("url3"), headers)
+            ?: FileThumbnail.of(thumbs.optString("url2"), headers)
+            ?: FileThumbnail.of(thumbs.optString("url1"), headers)
+    }
+
+    /** 百度图床防盗链要求：网盘 UA + yun.baidu.com 的 Referer */
+    private fun baiduThumbnailHeaders(): Map<String, String> = mapOf(
+        "User-Agent" to BaiduConstants.UA_NETDISK,
+        "Referer" to "https://yun.baidu.com/"
+    )
 
     /** 重命名（filemanager opera=rename，按完整路径） */
     suspend fun renameFile(path: String, newName: String, cookie: String): Boolean = withContext(Dispatchers.IO) {

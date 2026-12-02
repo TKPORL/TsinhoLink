@@ -84,6 +84,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
+import coil3.compose.SubcomposeAsyncImage
+import coil3.network.httpHeaders
+import coil3.request.ImageRequest
+import androidx.compose.ui.layout.ContentScale
+import com.tsinho.link.ui.preview.previewNetworkHeaders
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -282,24 +287,9 @@ fun ShareDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            IconButton(onClick = { showAddBookmark = true }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.BookmarkAdd,
-                                    contentDescription = "添加至收藏",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            IconButton(onClick = { showSearch = !showSearch }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Search,
-                                    contentDescription = if (showSearch) "关闭搜索" else "搜索文件",
-                                    tint = if (showSearch) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            }
+                            // 收藏 / 搜索两个图标已按用户要求移除：解析结果页顶栏只留返回与标题，
+                            // 图标挤在右侧会让整条顶栏变高、列表整体下移。
+                            // （showAddBookmark / showSearch 的弹窗与搜索逻辑保留，后续可在文件多时改成列表内入口）
                         }
                     }
                     // 可点击面包屑（多选模式下隐藏）
@@ -409,7 +399,9 @@ fun ShareDetailScreen(
                     },
                     selected = viewModel.selected.contains(file),
                     showCheckbox = viewModel.multiSelectMode,
-                    badge = fileBadge?.let { b -> { b(file) } }
+                    badge = fileBadge?.let { b -> { b(file) } },
+                    // 列表增删动画：进子目录/返回、删除文件时项目淡入淡出并让位（Compose 1.7+ 的 animateItem）
+                    modifier = Modifier.animateItem()
                 )
             }
 
@@ -834,27 +826,50 @@ internal fun ShareFileRow(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
-                    Surface(
-                        modifier = Modifier.size(40.dp),
-                        shape = CircleShape,
-                        color = if (file.isdir) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
+                    // 行首图标：有缩略图就画图，取不到/加载失败退回文件图标（上游 1.3.1 的列表缩略图）
+                    val iconFallback: @Composable () -> Unit = {
+                        Surface(
+                            modifier = Modifier.size(40.dp),
+                            shape = CircleShape,
+                            color = if (file.isdir) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = if (file.isdir) Icons.Outlined.Folder else Icons.Outlined.InsertDriveFile,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = if (file.isdir) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
                         }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (file.isdir) Icons.Outlined.Folder else Icons.Outlined.InsertDriveFile,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = if (file.isdir) {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                        }
+                    }
+                    val thumb = file.thumbnail
+                    if (thumb == null) {
+                        iconFallback()
+                    } else {
+                        SubcomposeAsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(thumb.url)
+                                // ★ 缩略图地址多为签名 CDN，缺 UA / Referer / Cookie 就 403：
+                                //   请求头由列表接口随条目一起带回，这里原样交给 Coil
+                                .httpHeaders(previewNetworkHeaders(thumb.headers))
+                                .build(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape),
+                            loading = { iconFallback() },
+                            error = { iconFallback() }
+                        )
                     }
                 }
             },

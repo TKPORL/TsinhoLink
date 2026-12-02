@@ -30,6 +30,7 @@ import com.tsinho.link.data.download.DownloadPlatform
 import com.tsinho.link.data.network.Pan123Api
 import com.tsinho.link.data.network.Pan123Constants
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.data.network.model.ShareExpire
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
@@ -341,6 +342,32 @@ class Pan123CloudViewModel(
                 downloadLink = link // 弹下载确认弹窗（长按直链可复制）
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "下载失败"
+            } finally {
+                isOperating = false
+            }
+        }
+    }
+
+    /**
+     * 在线预览：取一次直链交给全局预览页，不落盘。
+     * ★ 请求头与下载共用 downloadHeaders()，少一项就会被 CDN 判 403（表现为预览白屏）。
+     */
+    fun previewFile() {
+        val file = actionFile ?: return
+        viewModelScope.launch {
+            isOperating = true
+            try {
+                val link = api.getDownloadLink(file, token())
+                    ?: throw IllegalStateException("获取预览地址失败")
+                CloudPreview.open(
+                    file = file,
+                    url = link.downloadUrl,
+                    headers = downloadHeaders(),
+                    isHls = link.isHls
+                )
+                actionFile = null
+            } catch (e: Exception) {
+                cloudMessage = e.message ?: "预览失败"
             } finally {
                 isOperating = false
             }

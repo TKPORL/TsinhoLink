@@ -19,6 +19,16 @@
 package com.tsinho.link.ui.theme
 
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
 
 /**
  * 全项目动效规格（Material 3 Expressive 弹簧）：位移/尺寸用 spatial，透明度/颜色用 effects。
@@ -47,3 +57,37 @@ fun <T> effectsDefault(): FiniteAnimationSpec<T> = AppMotionScheme.defaultEffect
 
 /** 透明度/颜色的快速规格（退出、小范围变化） */
 fun <T> effectsFast(): FiniteAnimationSpec<T> = AppMotionScheme.fastEffectsSpec()
+
+/**
+ * 按压回弹：按下轻微收缩（默认 4%），松手用弹簧回弹（略过头再归位）。
+ *
+ * 规格依据 `tsinho-motion-library` 的「按压回弹」条目：
+ * - 压缩比例 3%–5%（这里 4%，不缩到 0，避免夸张）；
+ * - 按下**立即**响应（90ms 到位，不能等松手才动）；
+ * - 松手走弹簧并允许轻微 overshoot；「动效收尾原则」要求 200–400ms 内收住且不改最终状态；
+ * - 只挂在可点元素上，滚动列表的拖动手势不要复用（避免滚动时误触发）。
+ *
+ * 用法：`Modifier.pressScale(interactionSource)`，并把同一个 interactionSource 交给组件的
+ * `interactionSource` 参数（Material3 的 Button / IconButton 都支持），否则拿不到按下状态。
+ */
+fun Modifier.pressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.96f
+): Modifier = composed {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        // 按下用短 tween（手感"立刻有反应"）；松手用低阻尼弹簧：略过头再回到 1.0，
+        // 视觉上就是"压过头再弹回来"，比直接回位更有重量感
+        animationSpec = if (pressed) {
+            tween(durationMillis = 90)
+        } else {
+            spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow)
+        },
+        label = "pressScale"
+    )
+    graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}

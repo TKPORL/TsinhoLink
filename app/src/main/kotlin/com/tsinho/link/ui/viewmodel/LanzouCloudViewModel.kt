@@ -30,6 +30,7 @@ import com.tsinho.link.data.download.DownloadPlatform
 import com.tsinho.link.data.network.LanzouApi
 import com.tsinho.link.data.network.LanzouConstants
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
 import com.tsinho.link.data.repository.LanzouAccountRepository
@@ -361,6 +362,32 @@ class LanzouCloudViewModel(
             }
         }
     }
+
+    /** 在线预览：蓝奏直链带防盗链要求，请求头按直链域名生成（与下载同一套） */
+    fun previewFile() {
+        val file = actionFile ?: return
+        viewModelScope.launch {
+            isOperating = true
+            try {
+                val cred = creds()
+                val link = api.getPersonalDownloadLink(
+                    cred.cookie, cred.uid, cred.vei, fileNumeric(file.fid), file.fname
+                )
+                CloudPreview.open(
+                    file = file,
+                    url = link.downloadUrl,
+                    headers = downloadHeaders(link.downloadUrl),
+                    isHls = link.isHls
+                )
+                actionFile = null
+            } catch (e: Exception) {
+                cloudMessage = e.message ?: "预览失败"
+            } finally {
+                isOperating = false
+            }
+        }
+    }
+
 
     fun startDownload() {
         val pd = pendingDownload ?: return

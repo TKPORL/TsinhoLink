@@ -467,6 +467,7 @@ fun C139CloudScreen(
             operating = viewModel.isOperating,
             onDownload = { viewModel.downloadFile() },
             onDownloadFolder = { viewModel.downloadFolder() },
+            onPreview = { viewModel.previewFile() },
             // 139 的提取码由系统自动生成，不提供自定义入口
             // 139 的提取码由服务端自动生成，不可设置
             passcodeMode = PasscodeMode.SERVER_GENERATED,

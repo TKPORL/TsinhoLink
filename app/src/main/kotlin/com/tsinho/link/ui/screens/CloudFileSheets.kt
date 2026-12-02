@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
@@ -99,6 +100,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tsinho.link.data.network.model.ShareExpire
 import com.tsinho.link.data.network.model.ShareFile
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.ui.SnackbarController
 import com.tsinho.link.ui.components.OperationSheet
 import com.tsinho.link.ui.components.LocalFileOperationBusy
@@ -138,6 +140,8 @@ internal fun FileActionSheet(
     operating: Boolean,
     onDownload: () -> Unit,
     onDownloadFolder: () -> Unit,
+    /** 在线预览（取链后交给全局预览页）。只有图片/视频/音频/文本类文件才显示该项 */
+    onPreview: (() -> Unit)? = null,
     onShare: (withPassword: Boolean, passcode: String, expiredType: Int) -> Unit,
     onRename: (String) -> Unit,
     /** 确认删除后执行（页面的 deleteFile()）：确认步骤在本弹窗内部完成 */
@@ -165,6 +169,8 @@ internal fun FileActionSheet(
                         onDownload()
                         onDismiss()
                     },
+                    // 只有预览器认识的文件类型才给入口（文件夹、未知后缀不显示）
+                    onPreview = if (CloudPreview.canPreview(file)) onPreview else null,
                     onDownloadFolder = if (file.isdir) {
                         {
                             onDownloadFolder()
@@ -375,6 +381,7 @@ private fun ActionMenu(
     file: ShareFile,
     onDownload: () -> Unit,
     onDownloadFolder: (() -> Unit)? = null,
+    onPreview: (() -> Unit)? = null,
     onShare: () -> Unit,
     onMove: () -> Unit,
     onRename: () -> Unit,
@@ -409,6 +416,16 @@ private fun ActionMenu(
                 desc = "递归下载整个文件夹，保持目录结构",
                 tint = MaterialTheme.colorScheme.primary,
                 onClick = onDownloadFolder
+            )
+        }
+        // 在线预览：只在文件行出现（区别于下载——先取链再流式播放/看图，不落盘）
+        if (onPreview != null && !file.isdir) {
+            ActionItem(
+                icon = Icons.Outlined.Visibility,
+                title = "在线预览",
+                desc = "不下载直接看（图片/视频/音频/文本）",
+                tint = MaterialTheme.colorScheme.primary,
+                onClick = onPreview
             )
         }
         ActionItem(

@@ -22,6 +22,7 @@ import android.util.Base64
 import com.tsinho.link.data.network.model.DownloadLink
 import com.tsinho.link.data.network.model.QuotaInfo
 import com.tsinho.link.data.network.model.ShareExpire
+import com.tsinho.link.data.network.model.FileThumbnail
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
 import kotlinx.coroutines.Dispatchers
@@ -315,6 +316,36 @@ class C139Api(
         val mapping: Map<String, String>
     )
 
+    /** 139 列表项的缩略图（详见调用处注释） */
+    private fun c139ThumbnailOf(
+        item: org.json.JSONObject,
+        headers: Map<String, String>
+    ): FileThumbnail? {
+        val urls = item.optJSONArray("thumbnailUrls")
+        if (urls != null) {
+            var first: FileThumbnail? = null
+            var large: FileThumbnail? = null
+            for (i in 0 until urls.length()) {
+                val entry = urls.optJSONObject(i) ?: continue
+                val thumbnail = FileThumbnail.of(entry.optString("url"), headers) ?: continue
+                if (first == null) first = thumbnail
+                if (large == null && entry.optString("style").equals("large", ignoreCase = true)) {
+                    large = thumbnail
+                }
+            }
+            (large ?: first)?.let { return it }
+        }
+        return FileThumbnail.of(item.optString("bigthumbnailURL"), headers)
+            ?: FileThumbnail.of(item.optString("midthumbnailURL"), headers)
+            ?: FileThumbnail.of(item.optString("thumbnailURL"), headers)
+    }
+
+    /** 139 图床按 PC 端 UA + Referer 防盗链 */
+    private fun c139ThumbnailHeaders(): Map<String, String> = mapOf(
+        "User-Agent" to C139Constants.PC_UA,
+        "Referer" to "https://yun.139.com/"
+    )
+
     /** 单页列目录（含翻页游标）；返回 (文件列表, 下一页游标 or null=末页) */
     private suspend fun fetchCloudPage(
         parentFileId: String,
@@ -348,7 +379,10 @@ class C139Api(
                             isdir = item.optString("type") == "folder",
                             pdirFid = parentFileId,
                             fidToken = item.optString("fileId"),
-                            modifyTime = item.optString("updatedAt")
+                            modifyTime = item.optString("updatedAt"),
+                            // 缩略图：优先 thumbnailUrls[] 里 style=Large，其次任意一张，
+                            // 最后回退 big/mid/thumbnailURL 三个平铺字段（老接口只在这三个里给图）
+                            thumbnail = c139ThumbnailOf(item, c139ThumbnailHeaders())
                         )
                     )
                 }

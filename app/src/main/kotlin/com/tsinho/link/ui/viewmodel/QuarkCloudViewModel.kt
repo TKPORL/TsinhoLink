@@ -29,6 +29,7 @@ import com.tsinho.link.data.download.DownloadManager
 import com.tsinho.link.data.download.DownloadPlatform
 import com.tsinho.link.data.network.QuarkApi
 import com.tsinho.link.data.network.model.DownloadLink
+import com.tsinho.link.ui.preview.CloudPreview
 import com.tsinho.link.data.network.model.ShareFile
 import com.tsinho.link.data.network.model.ShareInfo
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -382,6 +383,41 @@ class QuarkCloudViewModel(
                 downloadLink = link // 弹下载确认弹窗（长按直链可复制）
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "下载失败"
+            } finally {
+                isOperating = false
+            }
+        }
+    }
+
+    /**
+     * 在线预览：夸克直链必须带 Cookie + API UA + 下载 Referer，缺一项就 412/403；
+     * 地址还要过一遍 QuarkCdn（与下载同一条路，避免节点签名失效）。
+     */
+    fun previewFile() {
+        val file = actionFile ?: return
+        viewModelScope.launch {
+            isOperating = true
+            try {
+                val cookie = cookieProvider()
+                if (cookie.isNullOrBlank()) {
+                    cloudMessage = "请先登录夸克网盘"
+                    return@launch
+                }
+                val link = api.getDownloadLink(file.fid, cookie)
+                    ?: throw IllegalStateException("获取预览地址失败")
+                CloudPreview.open(
+                    file = file,
+                    url = com.tsinho.link.data.network.QuarkCdn.fastest(link.downloadUrl, cookie),
+                    headers = mapOf(
+                        "Cookie" to cookie,
+                        "User-Agent" to com.tsinho.link.data.network.QuarkConstants.API_USER_AGENT,
+                        "Referer" to com.tsinho.link.data.network.QuarkConstants.DOWNLOAD_REFERER
+                    ),
+                    isHls = link.isHls
+                )
+                actionFile = null
+            } catch (e: Exception) {
+                cloudMessage = e.message ?: "预览失败"
             } finally {
                 isOperating = false
             }
