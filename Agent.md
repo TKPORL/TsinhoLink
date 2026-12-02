@@ -2096,6 +2096,19 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.53 预览播放器 / 结果页顶栏 / 抖音图集（2026-12-02）
+
+- ★**ExoPlayer 缓冲参数硬约束**：`minBufferMs >= max(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs)`，
+  否则构造即抛 `IllegalArgumentException`（我曾设 min 1200 / afterRebuffer 3000，真机第 3 次解析直接崩）。
+  当前 `previewLoadControl()` 用 min 3000 / max 20000 / 起播 1200 / 卡顿重起 3000。
+- **全局顶栏隐藏条件**（`ResolveScreen.onDetailChanged` → `MainScreen.resolveDetailOpen`）：
+  `hasPublicResult || state is Detail || state is Video`。
+  ★漏了 `Video` 会让抖音/快手结果页仍被顶栏压住（用户反复报过），新增解析结果状态时务必同步这里。
+- **抖音图集**：`imageDedupKey()`（取 `~` 与 `?` 之前）去掉同图多尺寸变体；
+  图文就绪判定改为「边轮询边滚动 + 连续两次图片数稳定」，否则懒加载只取到首屏一两张。
+- **百度链接拦截**：所有入口（主按钮 / 剪贴板弹窗 / 深链接）都必须先弹 `TutorialGuideDialog`，不得进官方链路。
+  排查此类"改了没用"时，先确认用户装的 APK 提交号（`git log` 对比 artifact 名）再改代码。
+
 ### 3.52 动效体系（2026-11-29 起，改交互动效前必读）
 
 **单一来源**：`ui/theme/Motion.kt`。里面已有 `spatialDefault/Fast`、`effectsDefault/Fast`
