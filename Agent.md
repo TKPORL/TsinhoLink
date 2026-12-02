@@ -2096,6 +2096,13 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.54 返回键导航（2026-12-02）
+
+- `MainScreen` 统一接管系统返回：`overlayRoute != null` → `closeOverlay()`（8 个 show* 置 false）；
+  其他 Tab → `currentTab = MainTab.Resolve`。**只有解析页输入态才让系统退出 App**。
+- 解析结果页 / 视频结果页 / 预览页 / 登录页各自有 BackHandler，注册更晚、优先级更高，先被它们消费。
+- 新增 overlay 页时：①把状态加进 `overlayRoute` ②加进 `closeOverlay()`，否则返回键会退出 App。
+
 ### 3.53 预览播放器 / 结果页顶栏 / 抖音图集（2026-12-02）
 
 - ★**ExoPlayer 缓冲参数硬约束**：`minBufferMs >= max(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs)`，
