@@ -1264,7 +1264,6 @@ fun MainScreen(
                                         }.timeInMillis
                                     }
                                     ResolveScreen(
-                                        onDetailChanged = { resolveDetailOpen = it },
                                         scrollBehavior,
                                         resolveViewModel,
                                         quarkCloudViewModel,
@@ -1298,7 +1297,9 @@ fun MainScreen(
                                         completedDownloads = downloadTasks.count { it.status == DownloadTaskEntity.STATUS_COMPLETED },
                                         // 深链接 / 分享进来的链接：解析页填进输入框并自动发起解析
                                         incomingLink = incomingLink,
-                                        onIncomingLinkConsumed = onIncomingLinkConsumed
+                                        onIncomingLinkConsumed = onIncomingLinkConsumed,
+                                        // 详情页（结果页）自带返回栏 → 让宿主隐藏全局顶栏
+                                        onDetailChanged = { resolveDetailOpen = it }
                                     )
                                 }
                                 MainTab.Drive -> DriveScreen(

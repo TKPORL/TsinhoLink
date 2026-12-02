@@ -933,12 +933,12 @@ fun SettingsScreen(
                             )
                         }
                         Switch(
+                            // 诊断日志已与「导出日志」合并：恒开且不可切换（保留这一行只是为了告诉用户
+                            // 日志在写哪里，不是给他一个需要自己去翻的开关）
                             checked = true,
                             enabled = false,
                             onCheckedChange = { on ->
-                                diagnosticOn = on
-                                settingsRepo.diagnosticMode = on
-                                // 动态生效：DiagnosticLog.setEnabled 会立刻起/停写线程，关闭时先 flush
+                                // 不可交互，保留空实现（曾用于动态开关写线程）
                                 DiagnosticLog.setEnabled(context, on)
                                 SnackbarController.show(if (on) "诊断模式已开启" else "诊断模式已关闭")
                             }
