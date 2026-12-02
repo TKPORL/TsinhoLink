@@ -2096,6 +2096,21 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.59 双下载源与 v20 / 1.3.6（2026-12-02）
+
+- **为什么**：Gitee `raw` 的大文件在部分网络不可达（用户须开代理）→ 需要备用源，由客户端现场选。
+- `AnnouncementApi.ForceUpdateConfig.updateUrls`：顶层 `updateUrls` 数组（主 `updateUrl` 自动排最前、去重）。
+- `ForceUpdateDialog`：点「立刻更新」→ `pickReachable()` 逐条 `Range: bytes=0-0`（3s 超时，跟随 302，
+  非 HTML 且 2xx/3xx 视为可用）→ 跳第一条可用；全失败回退第一条。按钮期间显示「选择可用线路…」。
+- `build-apk.yml`：`contents: write`；**仅 workflow_dispatch** 发 GitHub Release（tag=v<versionName>，
+  资产名固定 `TsinhoLink-latest.apk`）。定时构建仍只上传 artifact，不产生 release。
+  备用下载地址：`https://github.com/TKPORL/TsinhoLink/releases/latest/download/TsinhoLink-latest.apk`
+- 发布顺序（重要）：① 先 `forceUpdate=false` 上传（避免用户中途被拦）② 改代码/构建
+  ③ 新包就位后 `minVersionCode=<新 versionCode>` + `forceUpdate=true` 再上传。
+- ★构建可能因 `repo.maven.apache.org 429` 失败（外部限流，不是代码问题）——原样重试即可。
+- ★`git push` 时仓库 config 的 `http.proxy` 可能失效（本例为 192.168.1.210:8502）：
+  用 `git -c http.proxy= -c https.proxy= push <url> master:main` 直连。
+
 ### 3.58 发布记录：v19 / 1.3.5（2026-12-02）
 
 - 版本：`versionCode 19` / `versionName 1.3.5`（每次发布前改 `app/build.gradle.kts` 两处，README 同步）
