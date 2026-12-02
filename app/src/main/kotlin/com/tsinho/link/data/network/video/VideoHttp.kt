@@ -59,6 +59,33 @@ object VideoHttp {
     )
 
     /**
+     * 预热短视频平台的连接（后台线程调用一次即可）。
+     *
+     * 短视频解析慢的主因不是接口，而是**首次请求要等 DNS + TLS 握手**（实测 v.douyin.com 冷连接
+     * 2.3s、热连接 0.6s）。启动时先各发一个 HEAD 把连接池填好，用户点解析时就省掉握手段。
+     * 全部失败都静默：预热是优化，不能影响启动。
+     */
+    fun prewarm() {
+        PREWARM_URLS.forEach { url ->
+            runCatching {
+                val req = Request.Builder().url(url).head()
+                    .header("User-Agent", UA_IPHONE)
+                    .build()
+                HttpClients.apiClient().newCall(req).execute().close()
+            }
+        }
+    }
+
+    /** 预热目标：只放各平台短链/落地页的根域，不带业务参数 */
+    private val PREWARM_URLS = listOf(
+        "https://v.douyin.com/",
+        "https://www.douyin.com/",
+        "https://www.iesdouyin.com/",
+        "https://v.kuaishou.com/",
+        "https://www.xiaohongshu.com/",
+    )
+
+    /**
      * 发一次请求。
      *
      * @param followRedirects false 用于「只取重定向目标」（短链展开）

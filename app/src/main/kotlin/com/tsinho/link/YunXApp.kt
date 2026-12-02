@@ -78,6 +78,7 @@ class YunXApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(this))
+        prewarmVideoHosts()
         runCatching {
             val hits = ArchiveProbe.fast(this).toMutableList()
             if (entryMismatch(this)) hits.add(4)
@@ -148,6 +149,13 @@ class YunXApp : Application() {
 
 /** 清理历史版本保存失败遗留的不可见下载半成品（详见 DownloadSaver.purgeOwnPendingFiles）。
  *  必须早于任何下载启动，故放在 Application.onCreate 的后台线程里做一次。 */
+/** 短视频解析提速：后台预热常见平台连接（DNS/TLS 握手），失败静默。 */
+private fun prewarmVideoHosts() {
+    Thread {
+        runCatching { com.tsinho.link.data.network.video.VideoHttp.prewarm() }
+    }.start()
+}
+
 private fun purgeDownloadLeftovers(ctx: Context) {
     Thread {
         runCatching { com.tsinho.link.data.download.DownloadSaver.purgeOwnPendingFiles(ctx) }
