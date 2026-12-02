@@ -40,6 +40,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Download
@@ -445,26 +453,133 @@ internal fun MediaPlayerPane(
         player.playWhenReady = active
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             factory = { ctx ->
                 PlayerView(ctx).apply {
-                    useController = true
+                    // ★ 内联（结果页）不用 media3 自带控制条：它是一条贴边白线，没有时间、没有圆角，
+                    //   在圆角封面卡里会直接"出框"。内联改用下面自绘的控制条；全屏预览仍用原生控制条。
+                    useController = allowFullscreen
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                     // ★ 只有设过监听器，media3 才会显示全屏按钮 —— 内联场景不设，按钮自然不出现
                     if (allowFullscreen) {
                         setFullscreenButtonClickListener { isFullScreen -> onFullscreenChanged(isFullScreen) }
                     }
-                    // ★ 必须写 this.player：块内 `player` 会先解析成外层的局部 val（局部变量优先于
+                    // ★ 必须写 this.player：块内 `player` 会先解析成外层局部 val（局部变量优先于
                     // 隐式接收者成员），写成 `player = player` 会被判成给 val 赋值而编译失败
                     this.player = player
                 }
             },
             update = { view -> view.player = player },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+            modifier = Modifier.fillMaxSize()
         )
+        // 内联才叠自绘控制条；全屏预览用原生控制条（自带全屏/手势）
+        if (!allowFullscreen) {
+            InlinePlayerControls(
+                player = player,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
+    }
+}
+
+/**
+ * 内联播放器控制条（结果页用）：播放/暂停 + 当前时间 + 细进度条 + 总时长。
+ *
+ * 为什么不用 media3 的 PlayerView 自带控制条：它画的是贴边白色细线，没有任何内边距与圆角，
+ * 在结果页那张圆角封面里会「戳出卡片」，而且不点开完全看不出播到哪。
+ * 这里的进度条压在一条从透明到黑的下缘遮罩上，文字与控件都用白色，任何画面上都读得清。
+ */
+@Composable
+private fun InlinePlayerControls(player: ExoPlayer, modifier: Modifier = Modifier) {
+    var isPlaying by remember { mutableStateOf(false) }
+    var positionMs by remember { mutableLongStateOf(0L) }
+    var durationMs by remember { mutableLongStateOf(0L) }
+    // 拖动中不要被 300ms 轮询回拉（否则手指按着条会自己弹回去）
+    var scrubbingMs by remember { mutableStateOf<Long?>(null) }
+
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener) }
+    }
+    LaunchedEffect(player) {
+        while (true) {
+            durationMs = player.duration.coerceAtLeast(0L)
+            if (scrubbingMs == null) positionMs = player.currentPosition.coerceAtLeast(0L)
+            kotlinx.coroutines.delay(300)
+        }
+    }
+
+    val total = durationMs.takeIf { it > 0L } ?: 1L
+    val shown = scrubbingMs ?: positionMs
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f))
+                )
+            )
+            .padding(start = 8.dp, end = 12.dp, bottom = 4.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { if (isPlaying) player.pause() else player.play() },
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = if (isPlaying) "暂停" else "播放",
+                    tint = Color.White
+                )
+            }
+            Text(
+                text = formatClock(shown),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White
+            )
+            Slider(
+                value = shown.coerceAtMost(total).toFloat(),
+                onValueChange = { scrubbingMs = it.toLong() },
+                onValueChangeFinished = {
+                    scrubbingMs?.let { player.seekTo(it) }
+                    scrubbingMs = null
+                },
+                valueRange = 0f..total.toFloat(),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.White,
+                    activeTrackColor = Color.White,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.32f)
+                )
+            )
+            Text(
+                text = formatClock(durationMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.85f)
+            )
+        }
+    }
+}
+
+/** 毫秒 → `mm:ss` / `h:mm:ss`（超过 1 小时才带小时） */
+private fun formatClock(ms: Long): String {
+    val totalSeconds = (ms.coerceAtLeast(0L) / 1000L)
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%02d:%02d".format(minutes, seconds)
     }
 }
 
