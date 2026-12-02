@@ -185,9 +185,9 @@ class SettingsRepository(context: Context) {
      * ★ 这里只存开关值，运行态由 `DiagnosticLog` 自己缓存（改完立刻生效，不必重启）。
      */
     var diagnosticMode: Boolean
-        // ★ 默认**开启**：日志本是排障用的，默认关会让「导出日志」导出一份空文件（用户实测只有 2 行系统报错）。
-        //   日志已有完整保护（单文件 2MB、每模块 5 个、总量 10MB、300 行/秒限流），默认开不会撑爆存储。
-        get() = prefs.getBoolean("diagnostic_mode", true)
+        // ★ 恒为 true：诊断日志与「导出日志」合并为一个功能 —— 不该为了排障先去找隐藏开关。
+        //   日志有完整保护（单文件 2MB / 每模块 5 个 / 总量 10MB / 300 行每秒限流），常开不会撑爆存储。
+        get() = true
         set(value) {
             prefs.edit().putBoolean("diagnostic_mode", value).apply()
         }

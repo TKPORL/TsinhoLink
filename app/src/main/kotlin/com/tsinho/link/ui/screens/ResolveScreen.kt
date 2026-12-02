@@ -194,6 +194,8 @@ fun ResolveScreen(
     bookmarkViewModel: BookmarkViewModel,
     /** 打开「收藏网盘链接」页（主页快捷方式区块的「管理」入口） */
     onOpenBookmarks: () -> Unit,
+    /** 是否进入了「分享内容」详情页（让宿主隐藏全局顶栏 —— 详情页自带返回栏） */
+    onDetailChanged: (Boolean) -> Unit = {},
     /** 最近下载任务（与下载页同一份数据），首页「最近解析」取前 5 条 */
     recentDownloads: List<DownloadTaskEntity> = emptyList(),
     /** 切到下载页（「最近解析」条目与「查看全部」都走它） */
@@ -351,6 +353,9 @@ fun ResolveScreen(
         //   用 if/else 包裹整个状态区，而不是提前 return —— 提前返回会打乱上方那些
         //   remember/LaunchedEffect 的调用顺序（Compose 不允许）。
         val hasPublicResult = publicParseViewModel?.fileList != null
+        // 详情页（官方解析结果 / 公益通道结果）自带返回栏与标题，此时宿主顶栏应隐藏
+        val inDetail = hasPublicResult || state is ResolveUiState.Detail
+        LaunchedEffect(inDetail) { onDetailChanged(inDetail) }
         AnimatedContent(
             targetState = hasPublicResult,
             transitionSpec = { fadeIn(effectsDefault()) togetherWith fadeOut(effectsFast()) },

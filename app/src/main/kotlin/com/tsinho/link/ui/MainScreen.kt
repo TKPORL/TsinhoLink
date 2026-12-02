@@ -1034,6 +1034,8 @@ fun MainScreen(
     }
 
     // 当前叠加页路由（null = 主界面）：容器变换用它当"源/目标"的共享 key
+    // 解析结果页不是 overlay（它是解析 Tab 内部的状态切换），单独记一份给顶栏用
+    var resolveDetailOpen by remember { mutableStateOf(false) }
     val overlayRoute = when {
         showAbout -> OVERLAY_KEY_ABOUT
         showSupport -> OVERLAY_KEY_SUPPORT
@@ -1123,6 +1125,9 @@ fun MainScreen(
                     //   展开时取 headlineMedium、收起时取 titleLarge，并在这两档之间做字号形变；
                     //   这两个 token 都解析到 MaterialTheme.typography（即本项目 Type.kt 的 22sp / 18sp SemiBold），
                     //   自己再传 style 会覆盖注入值，柔性形变直接失效。
+                    // ★ 顶栏只在 4 个主 Tab 页存在：打开任何 overlay 页（账号→网盘资源、解析结果、收藏、
+                    //   公告、设置二级页…）时整条不渲染，那些页面由自己的返回栏接管
+                    if (overlayRoute == null && !resolveDetailOpen) {
                     TopAppBar(
                         // 顶栏：**左对齐大标题 + 一行灰色副标题**。
                         // 居中标题只适合窄标题；这里标题最长有 8 个汉字，居中会和右侧图标挤在一起。
@@ -1220,6 +1225,7 @@ fun MainScreen(
                             scrolledContainerColor = Color.Transparent
                         )
                     )
+                    }
                 }
                 // ★ Material 3 Expressive 动效规格：MaterialTheme.motionScheme 是 @Composable 属性，只能在 composable 作用域读取；
                 //   而 AnimatedContent 的 transitionSpec 是普通 lambda（非 @Composable），所以必须在这里先取好、再捕获进 lambda。
@@ -1258,6 +1264,7 @@ fun MainScreen(
                                         }.timeInMillis
                                     }
                                     ResolveScreen(
+                                        onDetailChanged = { resolveDetailOpen = it },
                                         scrollBehavior,
                                         resolveViewModel,
                                         quarkCloudViewModel,

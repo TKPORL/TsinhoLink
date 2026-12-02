@@ -262,7 +262,8 @@ fun SettingsScreen(
     var engineDirInput by remember { mutableStateOf("") }
     var showDevMenu by remember { mutableStateOf(false) }
     // 诊断模式开关（开发调试菜单里）：本地状态驱动 UI，运行态在 DiagnosticLog 里（改完立刻生效）
-    var diagnosticOn by remember { mutableStateOf(settingsRepo.diagnosticMode) }
+    // 诊断日志已与「导出日志」合并：始终开启，不再给用户一个需要自己去翻的开关
+    val diagnosticOn = true
     // 下载调试开关（开发调试菜单里）：开启后下载页长按任务可查看「调试信息」；关闭会清空日志，故需二次确认
     var downloadDebugOn by remember { mutableStateOf(settingsRepo.downloadDebug) }
     var showDisableDownloadDebugConfirm by remember { mutableStateOf(false) }
@@ -932,7 +933,8 @@ fun SettingsScreen(
                             )
                         }
                         Switch(
-                            checked = diagnosticOn,
+                            checked = true,
+                            enabled = false,
                             onCheckedChange = { on ->
                                 diagnosticOn = on
                                 settingsRepo.diagnosticMode = on
