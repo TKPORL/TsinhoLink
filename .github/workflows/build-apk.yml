@@ -1,6 +1,8 @@
 # Nightly 测试包构建：每天北京时间 0 点（UTC 16:00）定时跑一次，另支持手动触发。
-# 按作者要求（PR #113）：不打 tag、不发 GitHub Release，产物仅上传为 Actions Artifacts，
-# 供每日最新 master 的尝鲜测试，不污染正式版本号与更新检测。
+# 定时构建：只上传 Actions Artifacts（尝鲜测试用，不污染版本号与更新检测）。
+# 手动触发（workflow_dispatch）：额外发一个 GitHub Release（tag=v<versionName>，资产名固定
+# TsinhoLink-latest.apk），作为 Gitee 之外的备用下载源 —— 部分网络访问 Gitee raw 需要代理，
+# 由 App 端探测两条源挑能通的（见 ForceUpdateDialog.pickReachable）。
 # 签名：Release 包用仓库 Secrets 里的正式证书签名（KEYSTORE_BASE64 / KEYSTORE_PASSWORD /
 # KEY_ALIAS / KEY_PASSWORD），与正式版同签名 ⇒ 测试包可直接覆盖安装升级；
 # 本地构建没有这些变量，app/build.gradle.kts 会把 release 变体置为未签名（app-release-unsigned.apk）。
@@ -13,9 +15,10 @@ on:
   # 支持在 Actions 页手动触发
   workflow_dispatch:
 
-# 只上传 Artifacts，不写 Release/tag：读权限即可（最小权限原则）
+# 需要写 Release：手动触发时上传 TsinhoLink-latest.apk 作为备用下载源；
+# 定时构建仍只上传 Artifacts（写入权限仅用于 release 步骤，见下方 step 的 if 条件）
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -143,3 +146,25 @@ jobs:
           name: ${{ env.ARTIFACT_NAME }}
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      # 手动触发才发 Release：定时构建保持"只出 artifact"，避免每天刷一堆 release。
+      # 资产名固定 TsinhoLink-latest.apk → 下载地址长期稳定：
+      # https://github.com/<owner>/<repo>/releases/latest/download/TsinhoLink-latest.apk
+      - name: Publish GitHub Release (manual only)
+        if: env.SKIP_BUILD != '1' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          VERSION=$(grep -m1 'versionName = ' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          TAG="v$VERSION"
+          cp app/build/outputs/apk/release/app-release.apk TsinhoLink-latest.apk
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" TsinhoLink-latest.apk --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" TsinhoLink-latest.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "TsinhoLink $VERSION" \
+              --notes "自动构建：$(date -u +%Y-%m-%dT%H:%MZ)｜签名与正式版一致，可直接覆盖安装"
+          fi
+          echo "Release: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/TsinhoLink-latest.apk"

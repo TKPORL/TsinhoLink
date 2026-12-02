@@ -135,7 +135,8 @@ class MainActivity : ComponentActivity() {
                     if (blockedUpdate != null) {
                         ForceUpdateDialog(
                             message = blockedUpdate.message,
-                            updateUrl = blockedUpdate.updateUrl
+                            updateUrl = blockedUpdate.updateUrl,
+                            updateUrls = blockedUpdate.updateUrls
                         )
                     }
 

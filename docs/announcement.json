@@ -1,7 +1,7 @@
 {
   "_使用说明": "【强制更新操作备忘】①发新版：先编译新包(versionCode+1) → Gitee网页把旧包删掉、新包重传为同名 TsinhoLink-latest.apk → 把本文件 minVersionCode 改成新版本号 → forceUpdate 改 true → 跑脚本推送。②临时关闭强制更新：forceUpdate 改 false，再跑一次脚本。③推送脚本命令：pwsh -File \"D:\\Tsinho文件夹\\TsinhoLink\\YunX\\docs\\gitee-upload.ps1\"（每次改完本文件都要跑一次才生效）。④效果：低于 minVersionCode 的版本启动时被全屏拦截，只有「立刻更新」；forceUpdate=false 时谁都不拦。⑤App 内字段含义：minVersionCode=低于此号码的版本被拦；updateUrl=弹窗按钮跳的下载地址（固定不变，改的是 Gitee 上的包）。",
-  "forceUpdate": true,
-  "minVersionCode": 18,
+  "forceUpdate": false,
+  "minVersionCode": 19,
   "statsUrl": "https://tsinholink.tsinhovpn.us.ci",
   "updateUrl": "https://gitee.com/Tihox/tsinho-link/raw/master/TsinhoLink-latest.apk",
   "updateMsg": "",
@@ -61,5 +61,9 @@
       "createdAt": "2026-10-24T22:25:00+08:00",
       "updatedAt": "2026-10-24T22:25:00+08:00"
     }
+  ],
+  "updateUrls": [
+    "https://gitee.com/Tihox/tsinho-link/raw/master/TsinhoLink-latest.apk",
+    "https://github.com/TKPORL/TsinhoLink/releases/latest/download/TsinhoLink-latest.apk"
   ]
 }

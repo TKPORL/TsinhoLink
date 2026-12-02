@@ -93,7 +93,13 @@ object AnnouncementApi {
     data class ForceUpdateConfig(
         val minVersionCode: Long,
         val updateUrl: String,
-        val message: String?
+        val message: String?,
+        /**
+         * 多下载源（顶层 `updateUrls`，按优先级排列，已把 [updateUrl] 去重合并进来）。
+         * 为什么需要：Gitee 的 raw 大文件对部分网络不可达，用户只能开代理下载；
+         * 给两条源（Gitee + GitHub Release）由 App 现场探测挑一条能通的。
+         */
+        val updateUrls: List<String> = emptyList()
     )
 
     /** 当前生效的强制更新配置；null = 未配置 / 开关关闭 / 还没拉到过公告 */
@@ -255,11 +261,22 @@ object AnnouncementApi {
             // 强制更新配置：顶层可选字段；开关关着/字段缺失 → 置 null（不拦截），
             // 解析失败不打断公告主流程（强制更新配置拉不到就维持现状）
             forceUpdateConfig.value = if (json.optBoolean("forceUpdate")) {
-                ForceUpdateConfig(
-                    minVersionCode = json.optLong("minVersionCode"),
-                    updateUrl = json.optString("updateUrl").trim(),
-                    message = json.optString("updateMsg").takeIf { it.isNotBlank() }
-                )
+                run {
+                    val primary = json.optString("updateUrl").trim()
+                    val extra = json.optJSONArray("updateUrls")
+                        ?.let { parseStringArray(it) }
+                        .orEmpty()
+                    ForceUpdateConfig(
+                        minVersionCode = json.optLong("minVersionCode"),
+                        updateUrl = primary,
+                        message = json.optString("updateMsg").takeIf { it.isNotBlank() },
+                        // 主链接排最前，其余按 JSON 顺序；去重后交给弹窗逐条探测
+                        updateUrls = (listOf(primary) + extra)
+                            .map { it.trim() }
+                            .filter { it.isNotBlank() }
+                            .distinct()
+                    )
+                }
             } else {
                 null
             }
