@@ -517,6 +517,12 @@ private fun httpDataSourceFactory(headers: Map<String, String>): DefaultHttpData
     return DefaultHttpDataSource.Factory()
         .setDefaultRequestProperties(requestProperties)
         .setUserAgent(userAgent?.takeIf { it.isNotBlank() } ?: VideoHttp.UA_CHROME)
+        // ★ 网盘直链几乎都会先 302 到别的域名（甚至 http→https）：默认不跟跨协议跳转，
+        //   表现就是「一直转圈、没有画面」。短视频 CDN 同理。
+        .setAllowCrossProtocolRedirects(true)
+        // 直链首字节本来就要等 CDN 握手，默认 8s 在弱网下会误判失败
+        .setConnectTimeoutMs(15_000)
+        .setReadTimeoutMs(20_000)
 }
 
 // ---------------------------------------------------------------------------
