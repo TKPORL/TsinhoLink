@@ -259,6 +259,8 @@ fun ResolveScreen(
 
     // 剪贴板分享链接提示状态：待提示的剪贴板文本 + 已忽略的文本
     // 用 rememberSaveable：切换 Tab 后返回仍保留（避免「忽略后切页回来又弹」）
+    // 教程引导弹窗：外层持有（剪贴板弹窗、深链接、内层卡片都要触发它）
+    var showTutorialGuide by remember { mutableStateOf(false) }
     var clipboardSuggestion by rememberSaveable { mutableStateOf<String?>(null) }
     var ignoredClipboard by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -487,6 +489,7 @@ fun ResolveScreen(
                     onBack = { viewModel.backToInput() }
                 )
                 else -> ResolveInputContent(
+                    onShowTutorialGuide = { showTutorialGuide = true },
                     viewModel = viewModel,
                     scrollBehavior = scrollBehavior,
                     state = s,
@@ -598,6 +601,11 @@ fun ResolveScreen(
         }
     }
 
+    // 教程引导弹窗（剪贴板/深链接/首页卡片/开始解析 都走它）
+    if (showTutorialGuide) {
+        TutorialGuideDialog(onDismiss = { showTutorialGuide = false })
+    }
+
     // 剪贴板有链接时的询问弹窗（用户要求：进 App 就该问一句，而不是顶部闪一个小卡片）
     clipboardSuggestion?.let { suggestion ->
         val shareParsed = ShareLinkParser.parse(suggestion)
@@ -696,6 +704,8 @@ private fun ResolveInputContent(
     onPwdChange: (String) -> Unit,
     onClearLink: () -> Unit,
     onClearPwd: () -> Unit,
+    /** 打开「教程引导」弹窗（百度链路已下线，所有入口都走它） */
+    onShowTutorialGuide: () -> Unit,
     /** 主页快捷方式数据（已添加到主页的收藏） */
     homeBookmarks: List<BookmarkEntity>,
     /** 点击快捷方式：直接解析该收藏链接 */
@@ -721,8 +731,7 @@ private fun ResolveInputContent(
 ) {
     // 公益通道解析时也要让「开始解析」转圈（否则点完像是没反应）
     val isLoading = state is ResolveUiState.Loading || (publicParseViewModel?.isBusy == true)
-    // 教程引导弹窗（百度链路已在工具内下线，点开始解析只弹这个）
-    var showTutorialGuide by remember { mutableStateOf(false) }
+
     val isBaiduLink = remember(link) {
         ShareLinkParser.parse(link)?.platform == SharePlatform.BAIDU
     }
@@ -831,7 +840,7 @@ private fun ResolveInputContent(
                         if (isBaiduLink) {
                             // ★ 百度链路在工具内已下线：登个人号会被判第三方调用（限速/封号），
                             //   所以这里不解析，直接引导去看教程（商家共享会员账号，不限速）
-                            showTutorialGuide = true
+                            onShowTutorialGuide()
                         } else {
                             // 统一入口：先试视频、再试 GitHub / 网盘（分流在 ViewModel 内完成）
                             viewModel.startVideoResolve(link, pwd)
@@ -849,7 +858,7 @@ private fun ResolveInputContent(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { showTutorialGuide = true },
+                    .clickable { onShowTutorialGuide() },
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 )
@@ -871,11 +880,6 @@ private fun ResolveInputContent(
                     )
                 }
             }
-        }
-
-        // 教程引导弹窗（点开始解析 / 点上面的教程卡片都弹它）
-        if (showTutorialGuide) {
-            TutorialGuideDialog(onDismiss = { showTutorialGuide = false })
         }
 
         // ---------- 公告行：最新一条公告标题（铃铛 + 标题 + 未读数），点进公告页 ----------
