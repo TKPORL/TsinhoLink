@@ -368,7 +368,8 @@ fun ResolveScreen(
         //   否则顶栏那两个图标会压着结果页标题（用户反复报的问题就出在这：只判了 Detail）
         val inDetail = hasPublicResult ||
             state is ResolveUiState.Detail ||
-            state is ResolveUiState.Video
+            state is ResolveUiState.Video ||
+            state is ResolveUiState.Loading
         LaunchedEffect(inDetail) { onDetailChanged(inDetail) }
         AnimatedContent(
             targetState = hasPublicResult,
@@ -650,7 +651,12 @@ fun ResolveScreen(
                     pwd = shareParsed?.pwd.orEmpty()
                     pwdEdited = true
                     clipboardSuggestion = null
-                    viewModel.startVideoResolve(suggestion, shareParsed?.pwd)
+                    // ★ 百度链接：不解析，改为弹教程（否则会进「分享内容」页，点下载又要求登录）
+                    if (shareParsed?.platform == SharePlatform.BAIDU) {
+                        showTutorialGuide = true
+                    } else {
+                        viewModel.startVideoResolve(suggestion, shareParsed?.pwd)
+                    }
                 }) { Text("解析") }
             },
             dismissButton = {
