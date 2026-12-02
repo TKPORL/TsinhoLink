@@ -907,13 +907,7 @@ private fun ResolveInputContent(
             }
         }
 
-        // 主页快捷方式：收藏页「添加到主页」的链接在这里以网格呈现，点击直接解析
-        HomeShortcutsSection(
-            bookmarks = homeBookmarks,
-            onOpen = onOpenShortcut,
-            onOpenBookmarks = onOpenBookmarks,
-            onRemove = onRemoveShortcut
-        )
+        // 主页快捷方式区块已按用户要求移除（收藏页「添加到主页」功能保留，只是首页不再展示）
     }
 }
 
