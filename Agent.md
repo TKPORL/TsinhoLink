@@ -2096,6 +2096,14 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.57 视频解析状态与返回栈（2026-12-02）
+
+- `ResolveViewModel.videoParseJob`：`startVideoResolve` 先取消上一个任务；`backToInput()` 先取消再置 `Idle`。
+  ★不取消的后果：迟到的结果会把 `uiState` 从 Idle 改回 `Video`（用户看到"按返回又弹回结果页"）。
+  新增任何"启动解析"的加协程入口，都要挂到同一个 Job 上，保证返回能掐断。
+- 内联播放器控制条：`controlsVisible` + 全屏透明点击层切换；控制条叠在点击层之上，按钮优先。
+- 剪贴板判定：`text.trim() != link.trim()`；否则粘贴后带尾随空白会被当成新链接、立刻弹窗。
+
 ### 3.56 对外门面（GitHub / Gitee）
 
 - 代码仓库：`https://github.com/TKPORL/TsinhoLink`（public，云端构建）；下载页：`https://gitee.com/Tihox/tsinho-link`
