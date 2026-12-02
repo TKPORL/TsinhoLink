@@ -2096,6 +2096,14 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.60 对外可移植文档（2026-12-02）
+
+- `docs/通用移植-更新与发布指南.md`：把「App 内更新检查 + GitHub-only 发布流水线」写成可移植规格，
+  供其他项目（含别的 AI）直接照做。含：JSON 字段语义、判定顺序、`pickReachable` 探测实现、
+  workflow 片段（签名 + `gh release`）、发版核对清单、6 条已验证的坑。
+- 维护要求：本项目更新/发布逻辑若有变动（字段、判定顺序、workflow 行为），**同步改这份文档**，
+  它是唯一对外口径。
+
 ### 3.59 双下载源与 v20 / 1.3.6（2026-12-02）
 
 - **为什么**：Gitee `raw` 的大文件在部分网络不可达（用户须开代理）→ 需要备用源，由客户端现场选。
