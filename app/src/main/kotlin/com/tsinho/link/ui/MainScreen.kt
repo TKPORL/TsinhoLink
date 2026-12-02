@@ -92,6 +92,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -1047,6 +1048,34 @@ fun MainScreen(
         showAnnouncements -> OVERLAY_KEY_ANNOUNCEMENTS
         else -> null
     }
+    /**
+     * 关闭当前 overlay 页（返回键用）。只改「打开」那 8 个状态，
+     * 不用去碰 sharedBounds 动画相关的东西 —— 退出动画由 overlayRoute 变 null 触发。
+     */
+    val closeOverlay: () -> Unit = {
+        showAbout = false
+        showSupport = false
+        showTheme = false
+        showLinkOpen = false
+        showMultiAccountDownload = false
+        showBookmarks = false
+        showGopeed = false
+        showAnnouncements = false
+    }
+
+    /**
+     * 系统返回键：**任何非首页的状态都先回首页解析页**，只有在解析页（输入态）才允许退出 App。
+     * - overlay 页（关于/赞助/主题/收藏/公告…）→ 关掉 overlay；
+     * - 其他 Tab（账号/下载/设置）→ 切回解析 Tab。
+     * 解析结果页 / 预览页 / 登录页各自有 BackHandler，会先被它们消费，不受这里影响。
+     */
+    BackHandler(enabled = overlayRoute != null || currentTab != MainTab.Resolve) {
+        when {
+            overlayRoute != null -> closeOverlay()
+            else -> currentTab = MainTab.Resolve
+        }
+    }
+
     // 正在展示的叠加页路由：打开时更新，关闭时**保留**（退出动画要用它渲染那个页面）
     var shownRoute by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(overlayRoute) {
