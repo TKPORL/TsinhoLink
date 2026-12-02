@@ -1212,7 +1212,6 @@ fun MainScreen(
                                         Icon(Icons.Outlined.Bookmarks, contentDescription = "收藏网盘链接")
                                     }
                                 }
-                            },
                             }
                         },
                         scrollBehavior = scrollBehavior,
