@@ -2096,6 +2096,15 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 ★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
 目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
 
+### 3.58 发布记录：v19 / 1.3.5（2026-12-02）
+
+- 版本：`versionCode 19` / `versionName 1.3.5`（每次发布前改 `app/build.gradle.kts` 两处，README 同步）
+- 构建：GitHub Actions → `Nightly Build APK`（手动触发），本次 5m29s；产物 6,271,101B
+- 发布：`& "D://Tsinho文件夹//TsinhoLink//YunX//docs//gitee-release.ps1"`（脚本仍是 UTF-8 BOM，勿另存为无 BOM）
+  上传前先把 CI artifact 复制到 `app/build/outputs/apk/release/app-release.apk`（脚本读这个路径）
+- 强制更新线：`docs/announcement.json` 的 `minVersionCode` 与 `versionCode` 保持相等
+- ★必做复核：远端 `announcement.json` 的 `minVersionCode` + 远端 APK 的 sha256 与本地一致（脚本的绿字不算证据）
+
 ### 3.57 视频解析状态与返回栈（2026-12-02）
 
 - `ResolveViewModel.videoParseJob`：`startVideoResolve` 先取消上一个任务；`backToInput()` 先取消再置 `Idle`。
