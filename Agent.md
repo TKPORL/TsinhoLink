@@ -2107,6 +2107,9 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
 - **抖音图集**：`imageDedupKey()`（取 `~` 与 `?` 之前）去掉同图多尺寸变体；
   图文就绪判定改为「边轮询边滚动 + 连续两次图片数稳定」，否则懒加载只取到首屏一两张。
 - **百度链接拦截**：所有入口（主按钮 / 剪贴板弹窗 / 深链接）都必须先弹 `TutorialGuideDialog`，不得进官方链路。
+  ★`ResolveScreen` 里存在**两份**剪贴板 UI：一份 `AnimatedVisibility(visible = false && …)` 的旧卡片（死代码），
+  一份真正弹出的 `AlertDialog`。2026-12-02 曾连续几次把拦截写在死代码里、以为"改了没生效"。
+  **改这类行为前先 grep 全部同文案调用点，确认哪份可达（排除 visible=false / 提前 return）。**
   排查此类"改了没用"时，先确认用户装的 APK 提交号（`git log` 对比 artifact 名）再改代码。
 
 ### 3.52 动效体系（2026-11-29 起，改交互动效前必读）
