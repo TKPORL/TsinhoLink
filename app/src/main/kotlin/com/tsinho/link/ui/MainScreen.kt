@@ -1125,8 +1125,71 @@ fun MainScreen(
                                 }
                             }
                         },
-                        // 顶栏右侧「公告 / 收藏」两个图标已按用户要求移除（会压缩内容区、让页面整体下移）；
-                        // 两个功能仍在（showAnnouncements / showBookmarks 未删），只是暂时没有入口。
+                        // 顶栏右侧「公告 / 收藏」只保留在 4 个主 Tab 页（解析/账号/下载/设置）；
+                        // 任何 overlay 页面（解析结果、收藏、公告、账号详情…）都不显示，避免把内容往下压
+                        actions = {
+                            if (overlayRoute == null) {
+                            actions = {
+                                // 公告入口：所有 Tab 都显示（收藏只在解析页出现，公告是全局入口），
+                                // 位置在收藏图标左侧 —— 与收藏图标共用"图标当源、长成整页"的容器变换手法。
+                                //
+                                // ★ 角标必须画在 IconButton **外面**（外层再套一个 48dp 的 Box）：
+                                //   material3 的 IconButton 内部带 `.clip(CircleShape)`（那颗 40dp 的圆形
+                                //   水波纹 StateLayer），角标一旦超出这颗圆就被切掉 —— 实测症状是红点被切成
+                                //   水滴形（见用户截图）。外层 Box 与 IconButton 同为 48dp 且不裁剪；
+                                //   Box 仍是同一个 48dp 点击区，而角标自身没有 pointerInput，
+                                //   点在角标上的事件照旧落到 IconButton，不影响点击。
+                                Box(
+                                    modifier = Modifier.size(48.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    IconButton(
+                                        onClick = {
+                                            // 从图标进 = 先看列表（清掉上次「查看详情」直接进详情的请求）
+                                            announcementDetailId = null
+                                            showAnnouncements = true
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Notifications,
+                                            contentDescription = if (unreadAnnouncementCount > 0) {
+                                                "公告（$unreadAnnouncementCount 条未读）"
+                                            } else {
+                                                "公告"
+                                            },
+                                            modifier = Modifier.sharedBounds(
+                                                rememberSharedContentState(OVERLAY_KEY_ANNOUNCEMENTS),
+                                                animatedVisibilityScope = sourceScope
+                                            )
+                                        )
+                                    }
+                                    // 未读红点角标：只有主界面显示（公告页自己开着的时候不显示）
+                                    if (unreadAnnouncementCount > 0 && overlayRoute == null) {
+                                        AnnouncementUnreadBadge(
+                                            count = unreadAnnouncementCount,
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .offset(x = (-6).dp, y = 2.dp)
+                                        )
+                                    }
+                                }
+                                // 解析页标题右上角：收藏网盘链接入口
+                                if (currentTab == MainTab.Resolve) {
+                                    IconButton(
+                                        onClick = { showBookmarks = true },
+                                        // ★ 收藏页就是从这个图标进来的：图标本身当"源"，用同一个 key 做容器变换，
+                                        //   打开时图标长成整页、关闭时收回图标（与设置页那三行的做法完全一致）
+                                        modifier = Modifier.sharedBounds(
+                                            rememberSharedContentState(OVERLAY_KEY_BOOKMARKS),
+                                            animatedVisibilityScope = sourceScope
+                                        )
+                                    ) {
+                                        Icon(Icons.Outlined.Bookmarks, contentDescription = "收藏网盘链接")
+                                    }
+                                }
+                            },
+                            }
+                        },
                         scrollBehavior = scrollBehavior,
                         // 顶栏与页面同色：滚动时不换底色，视觉上标题「长在页面里」
                         colors = TopAppBarDefaults.topAppBarColors(
