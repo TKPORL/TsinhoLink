@@ -2074,6 +2074,28 @@ reCAPTCHA 的 `_GRECAPTCHA` Cookie 也在、**没有任何 Cookie 被拦** —�
   依据：站点用**共用 SVIP 账号**发链，直链有时效、并发额度满时会给死链。
 - `DOWNLOAD_UA` 统一在 `PublicParseApi`（探测与下载必须同一个 UA，否则探测结果没意义）。
 
+### 3.53 编译流程：云端 GitHub Actions（2026-12-02 起，本地不再跑 gradle）
+
+**仓库**：`TKPORL/TsinhoLink`（**public**），默认分支 `main`；本地 `origin` 已指向它。
+**唯一构建入口**：`.github/workflows/build-apk.yml`（手动 `workflow_dispatch` + 每日定时）。
+
+本地流程（★不再执行 `assembleRelease`，用户机器编译会卡死）：
+1. 改代码 → `git add <具体文件>` → `git commit`
+2. `git push`（推送需要带 `workflow` scope 的 token；只用于 push，不写进 `.git/config`）
+3. GitHub → Actions → 手动 Run workflow → 等绿色
+4. 该次运行页面底部 **Artifacts** 下载 `TsinhoLink-日期-短SHA`，解压得到 `app-release.apk`
+
+**签名**：由仓库 Secrets 提供，共 4 项（值只在 GitHub 侧，勿外传）：
+`KEYSTORE_BASE64`（`.tools/keystore/tsinho-link-release-v2.jks` 的 base64）+ `KEYSTORE_PASSWORD` /
+`KEY_ALIAS` / `KEY_PASSWORD`；workflow 会 `keytool -list` 预检，再导出 `YUNX_KEYSTORE_*` 给 Gradle。
+缺任一项会直接红，不会悄悄产出未签名包。
+
+**已适配**：`origin master` → `origin main`（fetch / rev-parse / `--branch`）；产物名
+`YunX-nightly-*` → `TsinhoLink-日期-短SHA`；`ci.yml` 触发分支同步改 main。
+
+★**风险**：仓库是 public，而 `docs/gitee-release.ps1`、`docs/gitee-upload.ps1` 内含 Gitee token，
+目前是**未跟踪**状态。任何 `git add -A` 都会把它推上公网 —— 提交前必须先把这两个文件移出仓库或写进 `.gitignore`。
+
 ### 3.52 动效体系（2026-11-29 起，改交互动效前必读）
 
 **单一来源**：`ui/theme/Motion.kt`。里面已有 `spatialDefault/Fast`、`effectsDefault/Fast`
