@@ -138,6 +138,8 @@ fun VideoResultSection(
     }
     // 多选时系统返回键先退出多选，而不是直接离开解析结果页
     BackHandler(enabled = selectionMode) { exitSelection() }
+    // ★ 非多选时也要接管：否则系统返回直接退出 App（用户报「解析页按返回键就退出」）
+    BackHandler(enabled = !selectionMode) { onBack() }
 
     Surface(
         modifier = modifier.fillMaxSize(),

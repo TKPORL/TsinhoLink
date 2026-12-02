@@ -248,7 +248,12 @@ fun ResolveScreen(
         link = text
         pwd = shareParsed?.pwd.orEmpty()
         pwdEdited = true
-        viewModel.startVideoResolve(text, shareParsed?.pwd)
+        // ★ 百度链接（含系统分享/深链接带进来的）：不解析，直接弹教程
+        if (shareParsed?.platform == SharePlatform.BAIDU) {
+            showTutorialGuide = true
+        } else {
+            viewModel.startVideoResolve(text, shareParsed?.pwd)
+        }
         onIncomingLinkConsumed()
     }
 
@@ -574,8 +579,13 @@ fun ResolveScreen(
                         pwd = shareParsed?.pwd.orEmpty()
                         pwdEdited = true
                         clipboardSuggestion = null
-                        // 统一入口：先试视频、再试 GitHub、最后网盘
-                        viewModel.startVideoResolve(suggestion, shareParsed?.pwd)
+                        // ★ 百度已停止应用内解析：粘贴进来后要弹教程，不能让用户绕到这里继续走官方链路
+                        if (shareParsed?.platform == SharePlatform.BAIDU) {
+                            showTutorialGuide = true
+                        } else {
+                            // 统一入口：先试视频、再试 GitHub、最后网盘
+                            viewModel.startVideoResolve(suggestion, shareParsed?.pwd)
+                        }
                     },
                     onDismiss = {
                         ignoredClipboard = suggestion
