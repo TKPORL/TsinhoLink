@@ -159,6 +159,7 @@ import com.tsinho.link.ui.navigation.MainTab
 import com.tsinho.link.ui.preview.MediaPreviewScreen
 import com.tsinho.link.ui.preview.PreviewLauncher
 import com.tsinho.link.ui.components.TutorialGuideDialog
+import com.tsinho.link.ui.components.FullScreenEnter
 import com.tsinho.link.ui.screens.AboutScreen
 import com.tsinho.link.ui.screens.AnnouncementPopupDialog
 import com.tsinho.link.ui.screens.AnnouncementScreen
@@ -794,89 +795,99 @@ fun MainScreen(
 
     // 夸克登录页：全屏覆盖
     if (showQuarkLogin) {
-        QuarkLoginScreen(
-            viewModel = viewModel,
-            onBack = {
-                showQuarkLogin = false
-                viewModel.cancelAddAccount()
-            },
-            onSaved = { showQuarkLogin = false }
-        )
+        FullScreenEnter {
+            QuarkLoginScreen(
+                viewModel = viewModel,
+                onBack = {
+                    showQuarkLogin = false
+                    viewModel.cancelAddAccount()
+                },
+                onSaved = { showQuarkLogin = false }
+            )
+        }
         return
     }
 
     // UC 登录页：全屏覆盖
     if (showUCLogin) {
-        UCLoginScreen(
-            viewModel = ucViewModel,
-            onBack = {
-                showUCLogin = false
-                ucViewModel.cancelAddAccount()
-            },
-            onSaved = { showUCLogin = false }
-        )
+        FullScreenEnter {
+            UCLoginScreen(
+                viewModel = ucViewModel,
+                onBack = {
+                    showUCLogin = false
+                    ucViewModel.cancelAddAccount()
+                },
+                onSaved = { showUCLogin = false }
+            )
+        }
         return
     }
 
     // 迅雷登录页：全屏覆盖（账号密码 / 短信登录 / 网页登录三个入口）
     if (showXunleiLogin) {
-        XunleiLoginScreen(
-            viewModel = xunleiViewModel,
-            onBack = {
-                showXunleiLogin = false
-                xunleiViewModel.cancelAddAccount()
-            },
-            onSaved = { showXunleiLogin = false },
-            onVerify = { url, deviceId ->
-                // 应用内验证：登录页让位，切到验证 WebView 全屏承载（不再跳外部浏览器）
-                xunleiVerifyUrl = url
-                xunleiVerifyDeviceId = deviceId
-                showXunleiLogin = false
-                showXunleiVerify = true
-            },
-            onWebLogin = {
-                // 网页登录：另一套接口，不受 App 通道风控影响，收不到短信时的兜底
-                showXunleiLogin = false
-                showXunleiWebLogin = true
-            }
-        )
+        FullScreenEnter {
+            XunleiLoginScreen(
+                viewModel = xunleiViewModel,
+                onBack = {
+                    showXunleiLogin = false
+                    xunleiViewModel.cancelAddAccount()
+                },
+                onSaved = { showXunleiLogin = false },
+                onVerify = { url, deviceId ->
+                    // 应用内验证：登录页让位，切到验证 WebView 全屏承载（不再跳外部浏览器）
+                    xunleiVerifyUrl = url
+                    xunleiVerifyDeviceId = deviceId
+                    showXunleiLogin = false
+                    showXunleiVerify = true
+                },
+                onWebLogin = {
+                    // 网页登录：另一套接口，不受 App 通道风控影响，收不到短信时的兜底
+                    showXunleiLogin = false
+                    showXunleiWebLogin = true
+                }
+            )
+        }
         return
     }
 
     // 迅雷网页登录页：全屏覆盖（WebView 打开 pan.xunlei.com，提取 localStorage 的网页凭据）
     if (showXunleiWebLogin) {
-        XunleiWebLoginScreen(
-            viewModel = xunleiViewModel,
-            onBack = {
-                showXunleiWebLogin = false
-                xunleiViewModel.cancelAddAccount()
-            },
-            onSaved = { showXunleiWebLogin = false }
-        )
+        FullScreenEnter {
+            XunleiWebLoginScreen(
+                viewModel = xunleiViewModel,
+                onBack = {
+                    showXunleiWebLogin = false
+                    xunleiViewModel.cancelAddAccount()
+                },
+                onSaved = { showXunleiWebLogin = false }
+            )
+        }
         return
     }
 
     // 迅雷验证页（应用内 WebView 承载验证面板）：全屏覆盖（兜底承载，核心验证仍走自有短信流）
     if (showXunleiVerify) {
-        XunleiVerifyWebViewScreen(
-            verifyUrl = xunleiVerifyUrl,
-            deviceId = xunleiVerifyDeviceId,
-            onResult = { success, _ ->
-                showXunleiVerify = false
-                showXunleiLogin = true // 回到登录页
-                if (success) {
-                    // 设备已验证受信任：自动重试密码登录（应直接成功并自动关闭登录页）
-                    SnackbarController.show("验证完成，正在自动登录…")
-                    xunleiViewModel.retryLoginAfterVerify()
-                } else {
-                    SnackbarController.show("验证未完成，请重试")
+        FullScreenEnter {
+            XunleiVerifyWebViewScreen(
+                verifyUrl = xunleiVerifyUrl,
+                deviceId = xunleiVerifyDeviceId,
+                onResult = { success, _ ->
+                    showXunleiVerify = false
+                    showXunleiLogin = true // 回到登录页
+                    if (success) {
+                        // 设备已验证受信任：自动重试密码登录（应直接成功并自动关闭登录页）
+                        SnackbarController.show("验证完成，正在自动登录…")
+                        xunleiViewModel.retryLoginAfterVerify()
+                    } else {
+                        SnackbarController.show("验证未完成，请重试")
+                    }
+                },
+                onBack = {
+                    showXunleiVerify = false
+                    showXunleiLogin = true // 返回登录页短信步骤
                 }
-            },
-            onBack = {
-                showXunleiVerify = false
-                showXunleiLogin = true // 返回登录页短信步骤
-            }
-        )
+            )
+        }
         return
     }
 
@@ -887,89 +898,103 @@ fun MainScreen(
 
     // 百度登录页：全屏覆盖（WebView 登录提取 Cookie）
     if (showBaiduLogin) {
-        BaiduLoginScreen(
-            viewModel = baiduViewModel,
-            onBack = { showBaiduLogin = false },
-            onSaved = { showBaiduLogin = false }
-        )
+        FullScreenEnter {
+            BaiduLoginScreen(
+                viewModel = baiduViewModel,
+                onBack = { showBaiduLogin = false },
+                onSaved = { showBaiduLogin = false }
+            )
+        }
         return
     }
 
     // 139 登录页：全屏覆盖（WebView 登录提取 Cookie）
     if (showC139Login) {
-        C139LoginScreen(
-            viewModel = c139ViewModel,
-            onBack = {
-                showC139Login = false
-                c139ViewModel.cancelAddAccount()
-            },
-            onSaved = { showC139Login = false }
-        )
+        FullScreenEnter {
+            C139LoginScreen(
+                viewModel = c139ViewModel,
+                onBack = {
+                    showC139Login = false
+                    c139ViewModel.cancelAddAccount()
+                },
+                onSaved = { showC139Login = false }
+            )
+        }
         return
     }
 
     // 123 登录页：全屏覆盖（WebView 打开官网登录，提取 localStorage 的 authorToken）
     if (showPan123Login) {
-        Pan123LoginScreen(
-            viewModel = pan123ViewModel,
-            onBack = {
-                showPan123Login = false
-                pan123ViewModel.cancelAddAccount()
-            },
-            onSaved = { showPan123Login = false }
-        )
+        FullScreenEnter {
+            Pan123LoginScreen(
+                viewModel = pan123ViewModel,
+                onBack = {
+                    showPan123Login = false
+                    pan123ViewModel.cancelAddAccount()
+                },
+                onSaved = { showPan123Login = false }
+            )
+        }
         return
     }
 
     // 115 登录页：全屏覆盖（WebView 打开官网登录，提取 115.com 域 Cookie）
     if (showPan115Login) {
-        Pan115LoginScreen(
-            viewModel = pan115ViewModel,
-            onBack = {
-                showPan115Login = false
-                pan115ViewModel.cancelAddAccount()
-            },
-            onSaved = { showPan115Login = false }
-        )
+        FullScreenEnter {
+            Pan115LoginScreen(
+                viewModel = pan115ViewModel,
+                onBack = {
+                    showPan115Login = false
+                    pan115ViewModel.cancelAddAccount()
+                },
+                onSaved = { showPan115Login = false }
+            )
+        }
         return
     }
 
     // 光鸭登录页：全屏覆盖（账号密码登录）
     if (showGuangYaLogin) {
-        GuangYaLoginScreen(
-            viewModel = guangyaViewModel,
-            onBack = {
-                showGuangYaLogin = false
-                guangyaViewModel.cancelAddAccount()
-            },
-            onSaved = { showGuangYaLogin = false }
-        )
+        FullScreenEnter {
+            GuangYaLoginScreen(
+                viewModel = guangyaViewModel,
+                onBack = {
+                    showGuangYaLogin = false
+                    guangyaViewModel.cancelAddAccount()
+                },
+                onSaved = { showGuangYaLogin = false }
+            )
+        }
         return
     }
 
     // 蓝奏云优享版登录页：全屏覆盖（账号密码登录）
     if (showILanzouLogin) {
-        ILanzouLoginScreen(
-            viewModel = ilanzouViewModel,
-            onBack = {
-                showILanzouLogin = false
-                ilanzouViewModel.cancelAddAccount()
-            },
-            onSaved = { showILanzouLogin = false }
-        )
+        FullScreenEnter {
+            ILanzouLoginScreen(
+                viewModel = ilanzouViewModel,
+                onBack = {
+                    showILanzouLogin = false
+                    ilanzouViewModel.cancelAddAccount()
+                },
+                onSaved = { showILanzouLogin = false }
+            )
+        }
         return
     }
 
     // 蓝奏云登录页：全屏覆盖（账号密码登录）
     if (showLanzouLogin) {
-        LanzouLoginScreen(
-            viewModel = lanzouViewModel,
-            onBack = {
-                showLanzouLogin = false
-                lanzouViewModel.cancelAddAccount()
-            },
-            onSaved = { showLanzouLogin = false }
-        )
+        FullScreenEnter {
+            LanzouLoginScreen(
+                viewModel = lanzouViewModel,
+                onBack = {
+                    showLanzouLogin = false
+                    lanzouViewModel.cancelAddAccount()
+                },
+                onSaved = { showLanzouLogin = false }
+            )
+        }
         return
     }
 
