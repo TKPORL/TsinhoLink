@@ -1041,6 +1041,13 @@ class ResolveViewModel(
      *
      * @param pwd 网盘分享的提取码：仅在回退到网盘流程时透传，视频流程不使用。
      */
+    /**
+     * 正在跑的视频解析任务。返回/重试时必须取消它 —— 否则「点了两次解析」时，
+     * 第二次的结果会在用户已经退回输入页之后把状态改回 Video，
+     * 表现就是"按返回又跳回结果页"（2026-12-02 用户报）。
+     */
+    private var videoParseJob: kotlinx.coroutines.Job? = null
+
     fun startVideoResolve(text: String, pwd: String? = null) {
         val link = VideoLinkParser.parse(text)
         val repo = videoParseRepository
@@ -1051,7 +1058,8 @@ class ResolveViewModel(
         }
         // 视频结果不涉及网盘会话与凭证，因此**不设置** currentPlatform（那是网盘枚举）。
         // 需要展示「当前平台」文案时，UI 直接用 result.platform.displayName。
-        viewModelScope.launch {
+        videoParseJob?.cancel()
+        videoParseJob = viewModelScope.launch {
             uiState = ResolveUiState.Loading
             try {
                 val result = repo.parse(link)
@@ -1787,6 +1795,9 @@ class ResolveViewModel(
 
     /** 返回输入页 */
     fun backToInput() {
+        // 先掐掉在飞的解析：否则它跑完会把 uiState 又设回 Video（返回键"弹回结果页"的根因之一）
+        videoParseJob?.cancel()
+        videoParseJob = null
         session = null
         downloadLink = null
         currentLink = null

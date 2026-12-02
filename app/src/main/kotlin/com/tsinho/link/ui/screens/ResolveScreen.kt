@@ -275,7 +275,9 @@ fun ResolveScreen(
             //   改为「不在加载中」即可 —— 结果页也允许提示，点解析会直接换到新链接的结果。
             state !is ResolveUiState.Loading &&
             text.isNotBlank() &&
-            text != link &&
+            // ★ 用 trim 比较：粘贴到输入框后 link 可能带/不带首尾空白，直接 != 会误判成"新链接"，
+            //   于是刚粘贴完就弹出「检测到剪贴板链接」（用户报的粘贴即弹窗）
+            text.trim() != link.trim() &&
             text != ignoredClipboard &&
             (ShareLinkParser.parse(text) != null || GitHubLinkParser.parse(text) != null ||
                 VideoLinkParser.looksLikeVideoLink(text))

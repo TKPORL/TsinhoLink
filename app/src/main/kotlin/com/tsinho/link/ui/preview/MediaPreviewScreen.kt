@@ -40,6 +40,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -453,6 +455,9 @@ internal fun MediaPlayerPane(
         player.playWhenReady = active
     }
 
+    // 内联控制条的显隐：点画面隐藏、再点出现（用户要求，标准播放器行为）
+    var controlsVisible by remember { mutableStateOf(true) }
+
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             factory = { ctx ->
@@ -475,10 +480,21 @@ internal fun MediaPlayerPane(
         )
         // 内联才叠自绘控制条；全屏预览用原生控制条（自带全屏/手势）
         if (!allowFullscreen) {
-            InlinePlayerControls(
-                player = player,
-                modifier = Modifier.align(Alignment.BottomCenter)
+            // 点画面切换控制条显隐（标准播放器行为）：透明层只负责收手势，不挡控制条自己的点击
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { controlsVisible = !controlsVisible }
             )
+            if (controlsVisible) {
+                InlinePlayerControls(
+                    player = player,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
         }
     }
 }
