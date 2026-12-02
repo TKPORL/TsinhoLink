@@ -77,8 +77,8 @@ android {
         targetSdk = 34
         // 2026-10-27：公益解析通道（第三方公共解析站 + 解析密码互助共享）+ 百度账号风控提示强化，
         // 17 → 18
-        versionCode = 18
-        versionName = "1.3.4"
+        versionCode = 19
+        versionName = "1.3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

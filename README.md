@@ -7,7 +7,7 @@
 下载走 Range 分片并发 + 断点续传，图片 / 视频 / 音频 / 文本可在应用内直接预览。
 
 [**⬇ 下载最新版 APK**](https://gitee.com/Tihox/tsinho-link/raw/master/TsinhoLink-latest.apk)　·　
-当前版本 `1.3.4`（versionCode 18）　·　支持 Android 8.0+
+当前版本 `1.3.5`（versionCode 19）　·　支持 Android 8.0+
 
 > 本项目基于 [CYQawa/YunX](https://github.com/CYQawa/YunX)（云析）二次开发，遵循 AGPL-3.0。
 > 原作者：CYQawa。功能取舍、界面与发布渠道由 TsinhoLink 维护者负责。
