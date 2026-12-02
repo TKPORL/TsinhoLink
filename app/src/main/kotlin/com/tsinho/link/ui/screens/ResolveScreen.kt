@@ -235,6 +235,8 @@ fun ResolveScreen(
     val detailScrollPositions = remember { mutableStateMapOf<String, Int>() }
 
     // 输入框状态提升到页面层：进入详情/文件夹再返回时不清空
+    // 教程引导弹窗：外层持有（剪贴板弹窗 / 深链接 / 内层卡片与按钮都触发它）
+    var showTutorialGuide by remember { mutableStateOf(false) }
     var link by rememberSaveable { mutableStateOf("") }
     var pwd by rememberSaveable { mutableStateOf("") }
     var pwdEdited by rememberSaveable { mutableStateOf(false) }
@@ -259,8 +261,6 @@ fun ResolveScreen(
 
     // 剪贴板分享链接提示状态：待提示的剪贴板文本 + 已忽略的文本
     // 用 rememberSaveable：切换 Tab 后返回仍保留（避免「忽略后切页回来又弹」）
-    // 教程引导弹窗：外层持有（剪贴板弹窗、深链接、内层卡片都要触发它）
-    var showTutorialGuide by remember { mutableStateOf(false) }
     var clipboardSuggestion by rememberSaveable { mutableStateOf<String?>(null) }
     var ignoredClipboard by rememberSaveable { mutableStateOf<String?>(null) }
 
