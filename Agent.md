@@ -2409,9 +2409,14 @@ announcement.json 的 `statsUrl`**（同一个 Worker），字段为空则退化
   低于强制线弹 `ui/screens/ForceUpdateDialog`：**不可关闭**（onDismissRequest 空 + dismissOnBackPress/
   ClickOutside 均 false），唯一按钮「立刻更新」跳浏览器下载 updateUrl。
 - **发版流程**（每次，已全自动）：① versionCode +1 编译 `assembleRelease` ② 跑
-  `YunX/docs/gitee-release.ps1`（PowerShell 工具执行）：自动上传新 APK 覆盖 `TsinhoLink-latest.apk`
-  + 推送 announcement.json（API 含令牌，令牌只存在脚本文件里，勿提交/勿外传/勿重置前泄露）
-  ③ JSON 改 `minVersionCode=新号码` + `forceUpdate=true` 再跑一次脚本。
+- **发版流程（2026-12-24 起改为百度网盘）**：① versionCode +1 编译出签名包；② 站长把新包上传到
+  `updateUrl` 那个固定百度网盘分享文件夹（链接不变，换的是网盘里的 APK）；③ 改 `docs/announcement.json`
+  的 `minVersionCode`（= 新 versionCode）+ `forceUpdate=true`，`updateUrl` 保持百度网盘分享链接、
+  `updateUrls` 留空；④ 只推公告 JSON 那份文件。
+  ★不再传 `TsinhoLink-latest.apk` 直链（旧流程 `gitee-release.ps1` 同时传 APK + JSON，已不适用）。
+  ★客户端：`ForceUpdateDialog.isNetdiskShareUrl()` 含 pan.baidu.com / yun.baidu.com 的地址**跳过 Range 探测**
+  （分享页是 text/html，探测必判失败），点「立刻更新」直接开浏览器；`pickReachable` 里也同步跳过。
+  ★`UpdateChecker.kt` 的 GitHub Release 通道没有改动（用户明确：只改强制更新这条）。
   出 bug 回退 = JSON `forceUpdate` 改 false 重跑脚本，30 秒生效。
   ★**脚本编码坑（2026-10-28 实测）**：`docs/gitee-release.ps1` 是 UTF-8 **无 BOM**，PS 5.1 按 ANSI 读
   → 脚本里的中文路径变乱码 → `ReadAllBytes` 抛错 + API 报 `content is empty`，

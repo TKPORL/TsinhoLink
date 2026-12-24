@@ -46,6 +46,10 @@ import java.util.concurrent.TimeUnit
  * ★ 多下载源（2026-12-02）：`updateUrls` 里按优先级放 Gitee 与 GitHub Release 两条，
  *   点「立刻更新」时**现场探测**，谁通就跳谁。原因：Gitee raw 的大文件在部分网络下不可达，
  *   用户只能开代理；两条源互补能把"点了更新没反应"降到最低。全部失败则退回第一条。
+ *
+ * ★ 百度网盘链接（2026-12-24 起主更新渠道）：`updateUrl` 改成 pan.baidu.com 分享链接后，
+ *   打开是**网页**（text/html），绝不能走 Range 探测 —— 会被判"不可用"。含 pan.baidu.com /
+ *   yun.baidu.com 的地址直接跳过探测、直接开浏览器；其余直链行为不变。
  */
 @Composable
 fun ForceUpdateDialog(
@@ -89,25 +93,40 @@ fun ForceUpdateDialog(
                 loadingText = "选择可用线路…",
                 enabled = !checking,
                 onClick = {
-                    if (checking) return@TshinPrimaryButton
-                    scope.launch {
-                        checking = true
-                        // 探测是网络操作，必须离开主线程；单条 3 秒，两条 → 最坏 6 秒
-                        val picked = withContext(Dispatchers.IO) { pickReachable(candidates) }
-                            ?: candidates.firstOrNull()
-                        checking = false
-                        picked?.let { url ->
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
+                    if (!checking) {
+                        // 百度网盘分享链接 = 网页，不能当直链探测：直接打开浏览器让用户登录网盘下载
+                        val first = candidates.firstOrNull()
+                        if (first != null && isNetdiskShareUrl(first)) {
+                            openUrl(context, first)
+                        } else {
+                            scope.launch {
+                                checking = true
+                                // 探测是网络操作，必须离开主线程；单条 3 秒，两条 → 最坏 6 秒
+                                val picked = withContext(Dispatchers.IO) { pickReachable(candidates) }
+                                    ?: candidates.firstOrNull()
+                                checking = false
+                                picked?.let { url -> openUrl(context, url) }
                             }
                         }
                     }
                 }
             )
         }
+    }
+}
+
+/** 是否为网盘分享页（打开是网页，不是可 Range 探测的直链） */
+private fun isNetdiskShareUrl(url: String): Boolean {
+    val host = runCatching { Uri.parse(url).host.orEmpty() }.getOrDefault("").lowercase()
+    return host.endsWith("pan.baidu.com") || host.endsWith("yun.baidu.com")
+}
+
+private fun openUrl(context: android.content.Context, url: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 }
 
@@ -124,6 +143,8 @@ private fun pickReachable(urls: List<String>): String? {
         .followRedirects(true)
         .build()
     urls.forEach { url ->
+        // 网盘分享页是网页：Range 探测必然拿到 text/html 被误判失败，直接视为可用（点击时已交给浏览器）
+        if (isNetdiskShareUrl(url)) return url
         val ok = runCatching {
             val req = Request.Builder()
                 .url(url)
