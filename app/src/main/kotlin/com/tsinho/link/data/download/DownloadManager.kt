@@ -1185,13 +1185,15 @@ class DownloadManager(
             // 等协程真正退出（确保没有半截写入）后，以磁盘 part/seg 真实大小为准回写进度：
             // 暂停瞬间最后一次 onBytes 可能被取消丢弃，DB 落后于磁盘 → 恢复时进度回跳
             cancelAndAwaitExit(id, deferred)
-            val real = chunkDirOf(id).listFiles()
+            val realSum = chunkDirOf(id).listFiles()
                 ?.filter {
                     it.name.startsWith("part_") ||
                         (it.name.startsWith("seg_") && it.name.endsWith(".part"))
                 }
                 ?.sumOf { it.length() } ?: 0L
             val t = dao.get(id)
+            // ★ 钳到 total：若目录里有重复/残留分片，合计会超过文件总长（DB 存 15.9GB / 总长 13.6GB → 界面一直 100%）
+            val real = if (t != null && t.totalSize > 0) minOf(realSum, t.totalSize) else realSum
             if (t != null && real > t.downloadedSize) {
                 dao.updateProgress(id, DownloadTaskEntity.STATUS_PAUSED, real, t.totalSize)
             } else {
@@ -1526,20 +1528,6 @@ class DownloadManager(
         // 注册实时统计：线程数 = 实际并发（受安全上限与内存预算约束）
         _stats.update { it + (id to DownloadStats(0L, -1L, actualWorkers)) }
 
-        // 统计已有 part/seg 大小（断点续传起点；主池 + 弹性区均按磁盘真实长度）
-        val downloaded = AtomicLong(0)
-        (0 until mainPoolCount).forEach { i ->
-            downloaded.addAndGet(File(chunkDir, "part_$i").length())
-        }
-        chunkDir.listFiles { f -> f.name.startsWith("seg_") && f.name.endsWith(".part") }
-            ?.forEach { downloaded.addAndGet(it.length()) }
-        // ★ 钳制到 total：防旧 job 残留累加导致显示"已下载 > 总大小"
-        val init = minOf(downloaded.get(), total)
-        downloaded.set(init)
-        // ★ 恢复时 DB 旧值可能滞后于磁盘（暂停瞬间未上报的字节）：以磁盘真实大小为准回写，避免进度回跳
-        if (init > task.downloadedSize) {
-            dao.updateProgress(id, DownloadTaskEntity.STATUS_DOWNLOADING, init, total)
-        }
         val lastPersistAt = AtomicLong(0L)
         val speedRecorder = SpeedRecorder()
 
@@ -1555,26 +1543,49 @@ class DownloadManager(
         //   块大小随实时速度自适应并尾部收缩，保证全部连接忙到最后一块，消除"末尾只剩少数大块 → 拖尾特别慢"。
         val elasticAllocator = ElasticAllocator(total, elasticStart, actualWorkers, chunkSize)
         if (elasticStart < total) {
-            // 不完整 seg 删除（重下）
-            chunkDir.listFiles { f -> f.name.startsWith("seg_") && f.name.endsWith(".part") }?.forEach { f ->
-                val name = f.name.removePrefix("seg_").removeSuffix(".part")
-                val s = name.substringBefore('_').toLongOrNull() ?: return@forEach
-                val e = name.substringAfter('_').toLongOrNull() ?: return@forEach
-                if (f.length() < (e - s + 1)) f.delete()
-            }
-            // 推进到已完整前缀末尾（只前进，跳过已下载弹性块）
-            val doneSegs = chunkDir.listFiles { f -> f.name.startsWith("seg_") && f.name.endsWith(".part") }
-                ?.mapNotNull { f ->
+            // ★ 续传只保留「从 elasticStart 起首尾相接的完整前缀 seg」；其余 seg（不完整、缺口之后的完整块、
+            //   以及与新区间重叠的重复块）**全部删除**。
+            //   历史 bug（2026-12-24 用户 13.6GB zip 合并出 17GB）：旧逻辑只删"不完整"的 seg，缺口之后的
+            //   完整块保留；续传从缺口重新按自适应块大小分配 → 新块边界与旧块不一致 → 同一段数据落进两个
+            //   文件，合并时双份计数，校验失败后又反复重下。
+            val segs = chunkDir.listFiles { f -> f.name.startsWith("seg_") && f.name.endsWith(".part") }
+                .orEmpty()
+                .mapNotNull { f ->
                     val name = f.name.removePrefix("seg_").removeSuffix(".part")
                     val s = name.substringBefore('_').toLongOrNull() ?: return@mapNotNull null
                     val e = name.substringAfter('_').toLongOrNull() ?: return@mapNotNull null
-                    if (f.length() >= (e - s + 1)) s to e else null
-                }?.sortedBy { it.first } ?: emptyList()
+                    Triple(f, s, e)
+                }
+                .sortedWith(compareBy({ it.second }, { it.third }))
             var resumeNext = elasticStart
-            for ((s, e) in doneSegs) {
-                if (s == resumeNext) resumeNext = e + 1 else break
+            val keep = HashSet<File>()
+            for ((f, s, e) in segs) {
+                if (s == resumeNext && f.length() >= (e - s + 1)) {
+                    resumeNext = e + 1
+                    keep.add(f)
+                }
+            }
+            // 只保留「从 elasticStart 起首尾相接的前缀」，其后所有 seg 已删 →
+            // 新块从 resumeNext（= 前缀末尾 + 1）开始，天然不会与任何保留分片重叠
+            for ((f, _, _) in segs) {
+                if (f !in keep) f.delete()
             }
             elasticAllocator.skipTo(resumeNext)
+        }
+
+        // 统计已有 part/seg 大小（断点续传起点；主池 + 弹性区按磁盘真实长度）
+        // ★ 必须在 seg 清理**之后**统计：否则重复 seg 会让 init 直接顶到 total（界面 100% 但磁盘缺块）
+        val downloaded = AtomicLong(0)
+        (0 until mainPoolCount).forEach { i ->
+            downloaded.addAndGet(File(chunkDir, "part_$i").length())
+        }
+        chunkDir.listFiles { f -> f.name.startsWith("seg_") && f.name.endsWith(".part") }
+            ?.forEach { downloaded.addAndGet(it.length()) }
+        val init = minOf(downloaded.get(), total)
+        downloaded.set(init)
+        // 以磁盘真实值为准回写 DB（无论比旧值大或小）：进度条不再被历史虚高值卡在 100%
+        if (init != task.downloadedSize) {
+            dao.updateProgress(id, DownloadTaskEntity.STATUS_DOWNLOADING, init, total)
         }
         val elasticResults = ConcurrentHashMap<String, ChunkResult>()
         // 在飞分片表（key = m<片号> / seg@<起点> / retry@<起点>）：仅供看门狗算瞬时速度与抢占判定
@@ -1800,7 +1811,8 @@ class DownloadManager(
                             val diagKey = "retry@${m.start}"
                             val diag = InflightChunk(m.start, m.end - m.start + 1, retryWorkerIndex)
                             inflightChunks[diagKey] = diag
-                            // 分片级校验：重试区间的摘要
+                            // 分片级校验：重试区间的摘要（重试会重写该文件，旧摘要先清掉）
+                            partDigests.remove(m.file.name)
                             val retryDigest = newPartDigest(m.file)
                             val res = try {
                                 // ★ 重试同样走全进程在飞信号量：少这一处会让「主池 + 弹性区 + 重试」
@@ -2210,6 +2222,61 @@ class DownloadManager(
             if (!part.exists() || part.length() <= 0) {
                 Log.e(TAG, "finishDownload: id=$id 分片缺失/为空 $part")
                 throw IllegalStateException("分片文件缺失或为空，拒绝合并（防止文件损坏）")
+            }
+        }
+        // 1.5) 合并前校验区间连续性：主池 part_i 长度必须等于计划切分，弹性区 seg_{s}_{e} 的 s 必须等于当前偏移。
+        //      有任何重叠/缺口/超长 → 先删掉弹性区 seg 再抛错（续传会按连续前缀重建，不会把坏数据合并进成品）。
+        if (total > 0) {
+            var pos = 0L
+            var bad: String? = null
+            var badIsSeg = false
+            var basePartLen = -1L
+            for (f in chunkFiles) {
+                val len = f.length()
+                if (f.name.startsWith("seg_")) {
+                    val name = f.name.removePrefix("seg_").removeSuffix(".part")
+                    val s = name.substringBefore('_').toLongOrNull()
+                    val e = name.substringAfter('_').toLongOrNull()
+                    if (s == null || e == null || s != pos) {
+                        bad = "弹性分片区间不连续（${f.name} 期望起点=$pos 实际=$s）"
+                        badIsSeg = true
+                        break
+                    }
+                    if (len != e - s + 1) {
+                        bad = "弹性分片长度不符（${f.name} 实际=$len 期望=${e - s + 1}）"
+                        badIsSeg = true
+                        break
+                    }
+                    pos += len
+                } else {
+                    // 主池 part_i：以 part_0 长度为基准，其余 part 不得长于它（只允许最后一片更短）
+                    val idx = f.name.removePrefix("part_").toIntOrNull()
+                    if (idx == 0) basePartLen = len
+                    if (basePartLen > 0 && len > basePartLen) {
+                        bad = "主池分片 $f 长度 $len 超过 part_0 长度 $basePartLen"
+                        break
+                    }
+                    pos += len
+                }
+                if (pos > total) {
+                    bad = "分片合计超过文件总长（${f.name} 之后=$pos 总长=$total）"
+                    badIsSeg = f.name.startsWith("seg_")
+                    break
+                }
+            }
+            if (bad == null && pos != total) bad = "分片合计 $pos 字节 ≠ 文件总长 $total 字节"
+            if (bad != null) {
+                Log.e(TAG, "finishDownload: id=$id 分片布局校验失败：$bad")
+                DiagnosticLog.warn(
+                    DiagnosticLog.DOWNLOAD, "chunk_layout_invalid",
+                    "task=$id | $bad | 分片数=${chunkFiles.size} 合计=${chunkFiles.sumOf { it.length() }}"
+                )
+                // 自愈：只有问题出在弹性区才删 seg（主池 part 保留）；续传会按连续前缀重建
+                if (badIsSeg) {
+                    chunkDir.listFiles { f -> f.name.startsWith("seg_") && f.name.endsWith(".part") }
+                        ?.forEach { it.delete() }
+                }
+                throw IllegalStateException("分片布局异常（$bad），已清理弹性分片，重试将重新补下")
             }
         }
         // 下载调试：合并顺序 + 完整性与大小校验（校验口径 = 每片非空 + 每片字节数之和，见下方 written == total）
